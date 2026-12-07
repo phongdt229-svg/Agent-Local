@@ -1,0 +1,5 @@
+# Dữ liệu chạy của bảng điều khiển, không commit
+events*.jsonl
+runs/
+backups/
+.token

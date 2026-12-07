@@ -1,0 +1,2 @@
+# Chặn truy cập qua Apache (khi dự án nằm trong htdocs). Bảng điều khiển chỉ chạy bằng start.bat.
+Require all denied
