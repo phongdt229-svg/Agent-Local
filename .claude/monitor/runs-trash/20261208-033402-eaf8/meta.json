@@ -1,0 +1,16 @@
+{
+    "id": "20261208-033402-eaf8",
+    "thread": "20261208-033402-eaf8",
+    "agent": "",
+    "team": false,
+    "mode": "acceptEdits",
+    "model": "haiku",
+    "local": false,
+    "resume": "",
+    "handoff": false,
+    "allow": [],
+    "dir": "C:/Users/PHONG/AppData/Local/Temp/claude/s/204764535667/scratchpad/newproj",
+    "prompt": "Create a file named hello.txt containing the word hi in the project folder, then reply DONE with the full path.",
+    "ask": "test thu muc",
+    "started": "2026-12-08T03:34:02+01:00"
+}

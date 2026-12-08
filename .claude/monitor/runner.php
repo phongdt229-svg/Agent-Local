@@ -63,6 +63,8 @@ if (!empty($meta['model'])) $cmd .= ' --model ' . $meta['model'];
 if (!empty($meta['agent'])) $cmd .= ' --agent ' . $meta['agent'];
 elseif (!empty($meta['handoff'])) $cmd .= ' --agent claude';   // chuyển từ agent cũ về phiên chính
 if (!empty($meta['resume'])) $cmd .= ' --resume ' . $meta['resume'];
+// Thư mục project người dùng chọn: server.php đã kiểm tra (đường dẫn đầy đủ, đã tồn tại, không có ký tự lạ)
+if (!empty($meta['dir']) && is_dir($meta['dir'])) $cmd .= ' --add-dir "' . $meta['dir'] . '"';
 // Quyền cấp thêm cho lượt này: server.php đã kiểm tra và ghi vào file, không đưa nội dung lên dòng lệnh
 if (is_file("$d/settings.json")) $cmd .= ' --settings "' . str_replace('\\', '/', "$d/settings.json") . '"';
 

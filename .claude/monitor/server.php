@@ -45,6 +45,25 @@ function writeJson($f, $d) {
     file_put_contents($f, $j . "\n");
 }
 
+// Thư mục project người dùng chọn cho một lượt chạy. Trả về đường dẫn chuẩn (dấu /) hoặc chuỗi lỗi bắt đầu bằng "!".
+// Thư mục chưa có thì tạo, miễn thư mục cha đã tồn tại.
+function projectDir($dir) {
+    $dir = rtrim(str_replace('\\', '/', trim((string)$dir)), '/');
+    if ($dir === '') return '';
+    if (strlen($dir) > 260 || preg_match('/[\x00-\x1F"*?<>|]/', $dir) || strpos($dir, '/../') !== false || substr($dir, -3) === '/..')
+        return '!Đường dẫn thư mục không hợp lệ.';
+    if (!preg_match('#^([A-Za-z]:/|/)#', $dir)) return '!Cần đường dẫn đầy đủ, ví dụ C:/projects/ten-du-an.';
+    // Không cấp quyền cho cả ổ đĩa hay thư mục hệ thống
+    if (preg_match('#^([A-Za-z]:)?(/[^/]+)?$#', $dir) || preg_match('#^[A-Za-z]:/(Windows|Program Files( \(x86\))?|ProgramData)(/|$)#i', $dir)
+        || preg_match('#^/(bin|boot|dev|etc|lib|proc|sbin|sys|usr|var)(/|$)#', $dir))
+        return '!Chọn một thư mục cụ thể hơn, không dùng ổ đĩa gốc hay thư mục hệ thống.';
+    if (!is_dir($dir)) {
+        if (!is_dir(dirname($dir))) return '!Thư mục cha không tồn tại: ' . dirname($dir);
+        if (!@mkdir($dir, 0777)) return '!Không tạo được thư mục ' . $dir;
+    }
+    return str_replace('\\', '/', realpath($dir) ?: $dir);
+}
+
 if (strpos($path, '/api/') === 0) {
     // Mọi API đều cần token (chặn trang web lạ gọi vào localhost)
     if (($_SERVER['HTTP_X_TOKEN'] ?? '') !== $TOKEN) out(['error' => 'Sai token. Tải lại trang.'], 403);
@@ -376,8 +395,34 @@ if ($path === '/api/thread/delete' && $method === 'POST') {
     out(['ok' => true, 'moved' => $n]);
 }
 
+// Mở hộp thoại chọn thư mục của Windows ngay trên máy này (server chỉ nghe 127.0.0.1)
+if ($path === '/api/pickdir' && $method === 'POST') {
+    if (!$IS_WIN) out(['error' => 'Hộp thoại chọn thư mục chỉ có trên Windows. Hãy gõ đường dẫn vào ô.'], 400);
+    $start = projectDir(body()['start'] ?? '');
+    $start = ($start === '' || $start[0] === '!') ? $ROOT : $start;
+    $ps = "Add-Type -AssemblyName System.Windows.Forms\n"
+        . "[Console]::OutputEncoding = [Text.Encoding]::UTF8\n"
+        . "\$owner = New-Object System.Windows.Forms.Form -Property @{ TopMost = \$true; ShowInTaskbar = \$false }\n"
+        . "\$d = New-Object System.Windows.Forms.FolderBrowserDialog\n"
+        . "\$d.Description = 'Chọn thư mục project (có thể bấm Make New Folder để tạo mới)'\n"
+        . "\$d.ShowNewFolderButton = \$true\n"
+        . "\$d.SelectedPath = '" . str_replace("'", "''", str_replace('/', '\\', $start)) . "'\n"
+        . "if (\$d.ShowDialog(\$owner) -eq 'OK') { \$d.SelectedPath }\n";
+    // -EncodedCommand (UTF-16LE base64): không phải lo dấu ngoặc hay tiếng Việt trên dòng lệnh
+    $enc = base64_encode(mb_convert_encoding($ps, 'UTF-16LE', 'UTF-8'));
+    $res = trim((string)shell_exec('powershell -NoProfile -STA -ExecutionPolicy Bypass -EncodedCommand ' . $enc));
+    if ($res === '') out(['dir' => '']);   // người dùng bấm Hủy
+    $dir = projectDir($res);
+    if ($dir !== '' && $dir[0] === '!') out(['error' => substr($dir, 1)], 400);
+    out(['dir' => $dir]);
+}
+
 if ($path === '/api/run' && $method === 'POST') {
     $b = body();
+    // Thư mục project (tùy chọn): Claude vẫn chạy trong repo này (giữ agent, hook theo dõi), được cấp thêm quyền vào thư mục đó
+    $pdir = projectDir($b['dir'] ?? '');
+    if ($pdir !== '' && $pdir[0] === '!') out(['error' => substr($pdir, 1)], 400);
+    if ($pdir !== '' && strcasecmp($pdir, str_replace('\\', '/', $ROOT)) === 0) $pdir = '';
     $prompt = trim((string)($b['prompt'] ?? ''));
     if ($prompt === '') out(['error' => 'Chưa nhập yêu cầu.'], 400);
     $ask = trim((string)($b['ask'] ?? '')) ?: $prompt;   // nội dung người dùng gõ (prompt có thể đã được bọc thêm hướng dẫn)
@@ -431,6 +476,11 @@ if ($path === '/api/run' && $method === 'POST') {
     }
     $id = date('Ymd-His') . '-' . bin2hex(random_bytes(2));
     $d = $RUNS . '/' . $id; mkdir($d, 0777, true);
+    $shown = $prompt;   // bản không có phần dặn thư mục, để hiển thị
+    if ($pdir !== '' && !$local)
+        $prompt = "THƯ MỤC PROJECT: $pdir\n"
+            . "Người dùng đã chọn thư mục này cho công việc. Tạo và sửa mọi file của project trong thư mục này (dùng đường dẫn đầy đủ), "
+            . "chạy lệnh (composer, npm, artisan, git...) với thư mục làm việc là thư mục này. Không tạo project ở thư mục khác.\n\n---\n" . $prompt;
     file_put_contents("$d/prompt.txt", $prompt);
     if ($allow) writeJson("$d/settings.json", ['permissions' => ['allow' => $allow]]);
     if ($hist) writeJson("$d/history.json", $hist);
@@ -443,8 +493,8 @@ if ($path === '/api/run' && $method === 'POST') {
             . "Trả lời bằng tiếng Việt trừ khi được yêu cầu khác.\n\n===== HƯỚNG DẪN CỦA AGENT =====\n" . $role);
     }
     writeJson("$d/meta.json", ['id' => $id, 'thread' => $thread ?: $id, 'agent' => $agent, 'team' => !empty($b['team']) && !$local,
-        'mode' => $mode, 'model' => $model, 'local' => $local, 'resume' => $resume, 'handoff' => $handoff, 'allow' => $allow,
-        'prompt' => mb_substr($prompt, 0, 200), 'ask' => mb_substr($ask, 0, 4000), 'started' => date('c')]);
+        'mode' => $mode, 'model' => $model, 'local' => $local, 'resume' => $resume, 'handoff' => $handoff, 'allow' => $allow, 'dir' => $local ? '' : $pdir,
+        'prompt' => mb_substr($shown, 0, 200), 'ask' => mb_substr($ask, 0, 4000), 'started' => date('c')]);
     writeJson("$d/status.json", ['state' => 'starting']);
     $runner = $MON . '/runner.php';
     if ($IS_WIN) {

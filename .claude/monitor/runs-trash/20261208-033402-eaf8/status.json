@@ -1,0 +1,8 @@
+{
+    "state": "done",
+    "exit": 0,
+    "ended": "2026-12-08T03:34:14+01:00",
+    "pid": 23468,
+    "cmd": "claude -p --output-format stream-json --verbose --permission-mode acceptEdits --model haiku --add-dir \"C:\/Users\/PHONG\/AppData\/Local\/Temp\/claude\/s\/204764535667\/scratchpad\/newproj\"",
+    "started": "2026-12-08T03:34:02+01:00"
+}

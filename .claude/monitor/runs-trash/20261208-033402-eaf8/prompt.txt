@@ -1,0 +1,5 @@
+THƯ MỤC PROJECT: C:/Users/PHONG/AppData/Local/Temp/claude/s/204764535667/scratchpad/newproj
+Người dùng đã chọn thư mục này cho công việc. Tạo và sửa mọi file của project trong thư mục này (dùng đường dẫn đầy đủ), chạy lệnh (composer, npm, artisan, git...) với thư mục làm việc là thư mục này. Không tạo project ở thư mục khác.
+
+---
+Create a file named hello.txt containing the word hi in the project folder, then reply DONE with the full path.

@@ -8,6 +8,7 @@
 └─ .claude\
    ├─ settings.json           ← bật Agent Teams (file settings/settings.json đi kèm)
    └─ agents\
+      ├─ business-analyst.md
       ├─ project-manager.md
       ├─ database-developer.md
       ├─ laravel-backend.md
@@ -22,7 +23,7 @@
 ```
 
 ## Cài đặt
-1. Chép 7 file agent vào `<repo>\.claude\agents\`.
+1. Chép 8 file agent vào `<repo>\.claude\agents\`.
 2. Chép `settings/settings.json` thành `<repo>\.claude\settings.json`. Nếu file này đã có, chỉ thêm dòng `"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"` vào mục `"env"`.
 3. Dán nội dung `CLAUDE.md` vào cuối file `CLAUDE.md` ở thư mục gốc repo.
 4. Cập nhật Claude Code lên bản mới nhất (`claude update`), mở lại Claude Code trong repo, gõ `/agents` để kiểm tra.
@@ -62,6 +63,7 @@ Mỗi agent tự nhận biết mình đang ở chế độ nào (có `SendMessag
 
 | Agent | Vai trò | Model | Quyền tools | Tự động gọi |
 |---|---|---|---|---|
+| `business-analyst` | Làm rõ yêu cầu nghiệp vụ: user story, tiêu chí chấp nhận, quy tắc nghiệp vụ, câu hỏi còn mở. Chỉ ghi Markdown trong `docs/requirements/`. | sonnet | Read, Grep, Glob, Write, Edit | Không |
 | `project-manager` | Phân tích yêu cầu, lập kế hoạch, tạo task, theo dõi tiến độ. Không sửa file. | sonnet | Read, Grep, Glob | Không |
 | `database-developer` | Schema, migration, index, tối ưu query. | sonnet | Đầy đủ | Không |
 | `laravel-backend` | Route, controller, service, model, API, auth. | sonnet | Đầy đủ | Không |
