@@ -178,7 +178,7 @@ main>section{display:none}main>section.on{display:block}
 .of-3d{display:none}
 .of-view{position:absolute;top:8px;right:8px;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px 10px;font-size:12px;color:var(--text);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .of-view:hover{border-color:var(--accent)}.of-view:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.of-room.d3{transform-style:preserve-3d;background:linear-gradient(var(--of-wall2),var(--of-wall))}
+.of-room.d3{transform-style:preserve-3d;background:none}   /* nền phòng ở z=0 sẽ che mọi thứ phía sau, nên bỏ */
 .of-room.d3 .of-desks{display:block;position:absolute;inset:0;transform-style:preserve-3d;padding:0}
 .of-room.d3 .of-3d,.of-room.d3 .of-seat,.of-room.d3 .of-wall,.of-room.d3 .of-ticker{position:absolute}
 .of-room.d3 .of-3d{display:block}
@@ -191,6 +191,47 @@ main>section{display:none}main>section.on{display:block}
 .of-room.d3 .of-ticker{left:0;right:0;bottom:0;transform:translateZ(1px)}
 .of-room.d3 .of-seat{transform-origin:50% 100%}
 .of-room.d3 .of-person svg{filter:drop-shadow(0 8px 6px rgba(0,0,0,.18))}
+/* Nhân viên đi lại trong phòng 3D (chỉ khi rảnh việc) */
+.of-room.d3{overflow:clip}   /* clip (khác hidden) vẫn giữ 3D thật để sắp xếp trước/sau, nhưng không cho tường tràn lên phần trên trang */
+.of-seat.away .who{display:none!important}
+.of-room.d3 .of-crowd{inset:0;transform-style:preserve-3d;pointer-events:none}
+.of-walker,.of-prop{position:absolute;left:0;transform-origin:50% 100%;pointer-events:none}
+.of-walker svg,.of-prop svg{display:block;width:100%;height:auto;overflow:visible}
+.of-walker .inner{transform-origin:50% 100%}
+.of-walker.flip .fl{transform:scaleX(-1)}
+.of-walker .hd3{transform-box:fill-box;transform-origin:50% 100%}
+.of-walker .tag:empty{display:none}
+.of-walker .tag{position:absolute;left:50%;top:-6px;transform:translateX(-50%);font-size:20px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.of-walker .lg,.of-walker .am{transform-box:fill-box;transform-origin:50% 0}
+.of-walker .hold{display:none}
+.of-walker[data-p=pp] .paddle,.of-walker[data-p=arcade] .pad,.of-walker[data-p=sofa] .pad,.of-walker[data-p=coffee] .cup{display:inline}
+.of-walker[data-p=sofa] .lg{display:none}
+.of-walker[data-p=sofa] .up3{transform:translateY(62px)}
+.of-walker[data-p=pp] .amR{transform:rotate(-70deg)}
+.of-walker[data-p=arcade] .am,.of-walker[data-p=sofa] .am{transform:rotate(-28deg)}.of-walker[data-p=arcade] .amR,.of-walker[data-p=sofa] .amR{transform:rotate(28deg)}
+.of-walker[data-p=coffee] .amR{transform:rotate(-40deg)}
+.of-prop .ball{display:none}.of-prop.on .ball{display:inline}
+@media (prefers-reduced-motion:no-preference){
+  .of-walker[data-p=walk] .inner{animation:of-bob .42s infinite alternate ease-in-out}
+  .of-walker[data-p=walk] .lgL,.of-walker[data-p=walk] .amR{animation:of-swing .42s infinite alternate ease-in-out}
+  .of-walker[data-p=walk] .lgR,.of-walker[data-p=walk] .amL{animation:of-swing .42s -.42s infinite alternate ease-in-out}
+  .of-walker[data-p=pp] .amR{animation:of-paddle .6s infinite alternate ease-in-out}
+  .of-walker[data-p=arcade] .am,.of-walker[data-p=sofa] .am{animation:of-press .25s infinite alternate}
+  .of-walker[data-p=coffee] .amR{animation:of-sip 2.4s infinite ease-in-out}
+  .of-walker[data-p=chat] .hd3{animation:of-look 2.2s infinite ease-in-out alternate}
+  .of-walker[data-p=pp] .inner,.of-walker[data-p=arcade] .inner{animation:of-bob .6s infinite alternate ease-in-out}
+  .of-prop .ballx{animation:of-ballx 1.2s infinite alternate linear}
+  .of-prop .bally{animation:of-bally .3s infinite alternate ease-out}
+  .of-prop .px{animation:of-blink .35s infinite alternate}.of-prop .px:nth-child(2n){animation-delay:.17s}
+  .of-prop .steam2{animation:of-rise 2.2s infinite ease-in-out}
+}
+@keyframes of-bob{to{transform:translateY(-4px)}}
+@keyframes of-swing{from{transform:rotate(22deg)}to{transform:rotate(-22deg)}}
+@keyframes of-paddle{from{transform:rotate(-100deg)}to{transform:rotate(-30deg)}}
+@keyframes of-press{to{translate:0 3px}}
+@keyframes of-sip{0%,60%,100%{transform:rotate(-40deg)}75%,90%{transform:rotate(-115deg)}}
+@keyframes of-ballx{from{transform:translateX(0)}to{transform:translateX(150px)}}
+@keyframes of-bally{from{transform:translateY(0)}to{transform:translateY(-22px)}}
 /* Bảng công việc dạng kanban mini */
 .of-kb{flex:1 1 100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
 .of-kb>div{background:var(--panel2);border-radius:6px;padding:4px 6px;min-height:46px;min-width:0}
@@ -220,6 +261,59 @@ main>section{display:none}main>section.on{display:block}
 @media (max-width:639px){.of-wall{padding:12px;gap:12px}.of-wall .of-window,.of-wall .of-plant{display:none}.of-wall>svg{height:60px}}
 @media (min-width:1300px){.of-desks.many{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 @media (min-width:800px){.of-desks{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 20px;padding:14px 24px 18px}.of-person{max-width:190px}.of-bubble{height:42px}.of-plate{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px;text-align:left;padding:6px 10px}.of-plate b,.of-plate small{grid-column:1}.of-state{grid-column:2;grid-row:1;margin:0}.of-give{grid-column:2;grid-row:2}}
+/* Biểu đồ tab Token: màu theo vai trò, sáng/tối là hai bộ bước riêng */
+.viz{--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--v-grid:#e7e9ee;--v-axis:#c2c7d0;--v-ink:var(--text);--v-ink2:var(--muted);--v-hover:rgba(27,34,48,.05)}
+[data-bs-theme=dark] .viz{--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--v-grid:#262e3a;--v-axis:#3a4452;--v-hover:rgba(255,255,255,.05)}
+.viz .card-body{padding:.85rem 1rem}
+.viz h6{margin:0;font-size:.9rem;font-weight:600}
+.viz .sub{font-size:.75rem;color:var(--v-ink2)}
+.viz .lg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:.4rem 0 .2rem;font-size:.75rem;color:var(--v-ink2)}
+.viz .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.viz svg{display:block;width:100%;overflow:visible}
+.viz svg text{font-size:11px;fill:var(--v-ink2);font-variant-numeric:tabular-nums}
+.viz .band{fill:transparent;cursor:default}.viz .band:hover,.viz .band.on{fill:var(--v-hover)}
+.viz .hb{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;align-items:center;gap:4px 10px;font-size:.8rem;margin-top:.5rem}
+.viz .hb .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.viz .hb .tr{height:14px;position:relative}
+.viz .hb .br{position:absolute;left:0;top:0;bottom:0;min-width:2px;border-radius:0 4px 4px 0}
+.viz .hb .vl{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.viz .hb>div{padding:2px 0}.viz .hb .row-h{display:contents}
+.viz .hb .row-h:hover>div{background:var(--v-hover)}
+.viz-tip{position:fixed;z-index:2000;pointer-events:none;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.15);padding:6px 9px;font-size:12px;line-height:1.45;min-width:140px}
+.viz-tip b{display:block;margin-bottom:2px}
+.viz-tip .r{display:flex;justify-content:space-between;gap:14px;font-variant-numeric:tabular-nums}
+.viz-tip .r i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.viz-tip .t{border-top:1px solid var(--line);margin-top:3px;padding-top:3px;font-weight:600}
+/* Bố cục tab Hoạt động: số liệu tổng → văn phòng → dòng thời gian + bảng phụ */
+.ac-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:1rem}
+@media (max-width:1199px){.ac-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:575px){.ac-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ac-kpi{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:.75rem;padding:.7rem .85rem .65rem 1rem;min-width:0;box-shadow:0 1px 2px rgba(20,30,55,.04)}
+.ac-kpi::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--k,var(--line))}
+.ac-kpi .t{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--muted)}
+.ac-kpi .t i{color:var(--k,var(--muted))}
+.ac-kpi .v{font-size:1.55rem;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.ac-kpi .d{font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-kpi.hot{background:color-mix(in srgb,var(--k) 7%,var(--panel));border-color:color-mix(in srgb,var(--k) 35%,var(--line))}
+.ac-office{overflow:visible}
+.ac-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.ac-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.75rem;color:var(--muted)}
+.ac-legend span{display:inline-flex;align-items:center;gap:5px}
+#ofModes .btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.ac-office .of-room{border:0;border-radius:0 0 .9rem .9rem;box-shadow:none}
+#activity.list .of-room{display:none}
+.ac-list{margin:0}
+.ac-list th{font-size:.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
+.ac-list td{vertical-align:middle}
+.ac-list tr[data-n]{cursor:pointer}
+.ac-av{display:inline-grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;color:#fff;font-size:.75rem;font-weight:700}
+.ac-st{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:20px;font-size:.78rem;font-weight:600;white-space:nowrap;background:var(--panel2)}
+.ac-now{max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.85rem}
+.ac-tabs{padding-bottom:0}
+.ac-tabs .nav-link{color:var(--muted)}.ac-tabs .nav-link:hover{color:var(--text)}.ac-tabs .nav-link.active{color:var(--text);font-weight:600}
+.ac-tabs .badge{background:var(--panel2);color:var(--muted);font-weight:600}
+.ac-tabs .nav-link.active .badge{background:rgba(var(--bs-primary-rgb),.14);color:var(--accent)}
+#ofCounts .of-kb{margin:0}
 </style>
 </head>
 <body>
@@ -252,44 +346,66 @@ main>section{display:none}main>section.on{display:block}
 
 <!-- HOẠT ĐỘNG -->
 <section id="activity" class="on">
-  <div class="of-room">
-    <div class="of-3d of-floor3" aria-hidden="true"></div><div class="of-3d of-side l" aria-hidden="true"></div><div class="of-3d of-side r" aria-hidden="true"></div>
-    <button type="button" class="of-view" id="ofView" title="Đổi góc nhìn văn phòng">🧊 3D</button>
-    <div class="of-wall">
+  <div class="ac-stats" id="acStats" aria-live="polite"></div>
+  <div class="card ac-office">
+    <div class="card-header ac-bar">
+      <span class="fw-semibold"><i class="bi bi-building me-2"></i>Văn phòng</span>
+      <div class="ac-legend" aria-label="Chú thích trạng thái">
+        <span><i class="dot run"></i>Đang làm</span><span><i class="dot perm"></i>Chờ quyền</span><span><i class="dot err"></i>Gặp lỗi</span><span><i class="dot idle"></i>Đang chờ</span><span><i class="dot ok"></i>Xong việc</span><span><i class="dot"></i>Nghỉ</span>
+      </div>
+      <div class="btn-group btn-group-sm ms-auto" role="group" aria-label="Kiểu xem văn phòng" id="ofModes">
+        <button type="button" class="btn btn-outline-secondary" data-m="2d" aria-pressed="false"><i class="bi bi-grid-3x2-gap me-1"></i>2D</button>
+        <button type="button" class="btn btn-outline-secondary" data-m="3d" aria-pressed="false"><i class="bi bi-box me-1"></i>3D</button>
+        <button type="button" class="btn btn-outline-secondary" data-m="list" aria-pressed="false"><i class="bi bi-list-ul me-1"></i>Danh sách</button>
+      </div>
+    </div>
+    <div class="of-room">
+      <div class="of-3d of-floor3" aria-hidden="true"></div><div class="of-3d of-side l" aria-hidden="true"></div><div class="of-3d of-side r" aria-hidden="true"></div>
+      <div class="of-3d of-crowd" id="ofCrowd" aria-hidden="true"></div>
+      <div class="of-wall">
       <svg class="of-window" viewBox="0 0 130 92" aria-hidden="true"><rect width="130" height="92" rx="6" fill="#8b98a9"/><rect id="ofSky" x="6" y="6" width="118" height="80" fill="#9fd3f5"/><circle id="ofSun" cx="98" cy="28" r="11" fill="#ffd75e"/><path d="M6 86V62h16V48h18v22h14V40h20v28h16V56h18v12h16v18z" fill="#5f7188"/><path d="M65 6v80M6 46h118" stroke="#8b98a9" stroke-width="4"/></svg>
-      <div class="of-board"><b>Bảng công việc</b><div class="of-counts" id="ofCounts"></div><p id="ofMain"></p><p id="ofHint" hidden>Chưa bật theo dõi nên chỉ thấy các lượt chạy từ tab Chạy lệnh. <button class="of-give" id="ofHook">Mở Cài đặt</button></p></div>
+      <div class="of-board"><b>Phiên chính</b><p id="ofMain"></p><p id="ofHint" hidden>Chưa bật theo dõi nên chỉ thấy các lượt chạy từ tab Trò chuyện. <button class="of-give" id="ofHook">Mở Cài đặt</button></p></div>
       <svg viewBox="0 0 92 92" role="img" aria-label="Đồng hồ treo tường"><circle cx="46" cy="46" r="42" fill="#fff" stroke="#5b6778" stroke-width="6"/><path d="M46 11v6M46 75v6M11 46h6M75 46h6" stroke="#5b6778" stroke-width="3"/><path id="ofHour" d="M46 46V27" stroke="#1b1f24" stroke-width="5" stroke-linecap="round"/><path id="ofMin" d="M46 46V17" stroke="#1b1f24" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="46" r="4" fill="#cf222e"/></svg>
       <svg class="of-plant" viewBox="0 0 70 92" aria-hidden="true"><path d="M35 62C10 56 4 34 8 22c16 4 26 20 27 40C32 36 34 14 44 4c10 14 6 40-9 58 4-18 14-30 27-32 2 16-8 30-27 32z" fill="#3f9a5b"/><path d="M18 60h34l-5 30H23z" fill="#c8693c"/></svg>
     </div>
-    <div class="of-ticker" aria-hidden="true"><div class="of-tk" id="ofTicker"></div></div>
-    <div class="of-desks" id="ofDesks"></div>
-  </div>
-  <div class="mt-3">
-    <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#agentMore" aria-expanded="false" aria-controls="agentMore"><i class="bi bi-chevron-expand me-1"></i>Chi tiết từng phiên</button>
-    <div class="collapse" id="agentMore"><div class="row g-3 pt-3" id="agentCards"></div></div>
+      <div class="of-ticker" aria-hidden="true"><div class="of-tk" id="ofTicker"></div></div>
+      <div class="of-desks" id="ofDesks"></div>
+    </div>
+    <div class="table-responsive" id="ofList" hidden></div>
   </div>
   <div class="row g-3 mt-0">
     <div class="col-xl-8">
-      <div class="card">
-        <div class="card-header"><i class="bi bi-clock-history me-2"></i>Dòng thời gian</div>
-        <div class="card-body border-bottom py-3">
-          <div class="row g-2 align-items-center">
-            <div class="col-6 col-md-3"><select class="form-select form-select-sm" id="fAgent" aria-label="Lọc theo agent"><option value="">Tất cả agent</option></select></div>
-            <div class="col-6 col-md-3"><select class="form-select form-select-sm" id="fEvent" aria-label="Lọc theo loại sự kiện">
-              <option value="">Mọi sự kiện</option><option value="tool">Dùng tool</option><option value="agent">Bắt đầu/kết thúc agent</option><option value="task">Task</option>
-              <option value="msg">Tin nhắn</option><option value="error">Lỗi</option><option value="prompt">Yêu cầu người dùng</option></select></div>
-            <div class="col"><input class="form-control form-control-sm" id="fText" type="search" placeholder="Tìm…" aria-label="Tìm trong dòng thời gian"></div>
-            <div class="col-auto"><div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" role="switch" id="fFollow" checked><label class="form-check-label small" for="fFollow">Tự cập nhật</label></div></div>
+      <div class="card h-100">
+        <div class="card-header ac-tabs"><ul class="nav nav-tabs card-header-tabs" role="tablist">
+          <li class="nav-item" role="presentation"><button class="nav-link active" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#acTl" aria-controls="acTl" aria-selected="true"><i class="bi bi-clock-history me-1"></i>Dòng thời gian</button></li>
+          <li class="nav-item" role="presentation"><button class="nav-link" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#acMsg" aria-controls="acMsg" aria-selected="false"><i class="bi bi-chat-dots me-1"></i>Tin nhắn <span class="badge rounded-pill" id="nMsg">0</span></button></li>
+          <li class="nav-item" role="presentation"><button class="nav-link" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#acTask" aria-controls="acTask" aria-selected="false"><i class="bi bi-check2-square me-1"></i>Task <span class="badge rounded-pill" id="nTask">0</span></button></li>
+          <li class="nav-item" role="presentation"><button class="nav-link" type="button" role="tab" data-bs-toggle="tab" data-bs-target="#acSess" aria-controls="acSess" aria-selected="false"><i class="bi bi-layers me-1"></i>Phiên <span class="badge rounded-pill" id="nSess">0</span></button></li>
+        </ul></div>
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="acTl" role="tabpanel" tabindex="0">
+            <div class="border-bottom px-3 py-2">
+              <div class="row g-2 align-items-center">
+                <div class="col-6 col-md-3"><select class="form-select form-select-sm" id="fAgent" aria-label="Lọc theo agent"><option value="">Tất cả agent</option></select></div>
+                <div class="col-6 col-md-3"><select class="form-select form-select-sm" id="fEvent" aria-label="Lọc theo loại sự kiện">
+                  <option value="">Mọi sự kiện</option><option value="tool">Dùng tool</option><option value="agent">Bắt đầu/kết thúc agent</option><option value="task">Task</option>
+                  <option value="msg">Tin nhắn</option><option value="error">Lỗi</option><option value="prompt">Yêu cầu người dùng</option></select></div>
+                <div class="col"><input class="form-control form-control-sm" id="fText" type="search" placeholder="Tìm…" aria-label="Tìm trong dòng thời gian"></div>
+                <div class="col-auto"><div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" role="switch" id="fFollow" checked><label class="form-check-label small" for="fFollow">Tự cập nhật</label></div></div>
+              </div>
+            </div>
+            <div class="scroll"><div class="feed" id="timeline"></div></div>
           </div>
+          <div class="tab-pane fade" id="acMsg" role="tabpanel" tabindex="0"><div class="list-group list-group-flush scroll" id="messages"><div class="empty">Chưa có tin nhắn. Tin nhắn chỉ có khi chạy Agent Teams.</div></div></div>
+          <div class="tab-pane fade" id="acTask" role="tabpanel" tabindex="0"><div class="list-group list-group-flush scroll" id="tasks"><div class="empty">Chưa có task.</div></div></div>
+          <div class="tab-pane fade" id="acSess" role="tabpanel" tabindex="0"><div class="scroll p-3"><div class="row g-3" id="agentCards"></div></div></div>
         </div>
-        <div class="scroll"><div class="feed" id="timeline"></div></div>
       </div>
     </div>
-    <div class="col-xl-4">
-      <div class="card mb-3"><div class="card-header"><i class="bi bi-chat-dots me-2"></i>Tin nhắn giữa agent</div>
-        <div class="list-group list-group-flush scroll" id="messages" style="max-height:280px"><div class="empty">Chưa có tin nhắn. Tin nhắn chỉ có khi chạy Agent Teams.</div></div></div>
-      <div class="card"><div class="card-header"><i class="bi bi-check2-square me-2"></i>Task</div>
-        <div class="list-group list-group-flush scroll" id="tasks" style="max-height:260px"><div class="empty">Chưa có task.</div></div></div>
+    <div class="col-xl-4 d-flex flex-column gap-3">
+      <div class="card"><div class="card-header"><i class="bi bi-kanban me-2"></i>Bảng công việc</div><div class="card-body p-2" id="ofCounts"></div></div>
+      <div class="card viz"><div class="card-body"><h6>Nhịp làm việc hôm nay</h6><div class="sub">Số lần dùng tool theo giờ</div><div id="acHours" data-label="Số lần dùng tool theo giờ hôm nay"></div></div></div>
+      <div class="card viz"><div class="card-body"><h6>Tool dùng nhiều nhất hôm nay</h6><div class="sub">Số lần gọi, mọi agent</div><div id="acTools"></div></div></div>
     </div>
   </div>
 </section>
@@ -351,8 +467,9 @@ main>section{display:none}main>section.on{display:block}
     <button type="button" class="btn btn-outline-secondary" id="uReload"><i class="bi bi-arrow-clockwise me-1"></i>Làm mới</button>
     <span class="text-secondary small" id="uState" role="status"></span>
   </div>
-  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xxl-5 g-3" id="uCards"></div>
-  <p class="form-text my-3">Tổng gồm cả token đọc lại từ cache, loại này thường chiếm phần lớn nhưng giá thấp hơn nhiều so với input thường. Số liệu lấy từ transcript của repo này trên máy này; không gồm các lượt gọi phụ chạy ngầm của Claude Code (ví dụ đặt tiêu đề phiên).</p>
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xxl-6 g-3" id="uCards"></div>
+  <div id="uCharts" class="mt-3"></div>
+  <p class="form-text my-3">Tổng gồm cả token đọc lại từ cache, loại này thường chiếm phần lớn nhưng giá thấp hơn nhiều so với input thường. Số liệu lấy từ transcript của repo này trên máy này; không gồm các lượt gọi phụ chạy ngầm của Claude Code (ví dụ đặt tiêu đề phiên).<br><b>Chi phí ước tính</b> là số tiền nếu các lượt gọi này trả theo giá API (dùng API key của Anthropic), theo bảng giá niêm yết: ghi cache 1,25× giá input (TTL 5 phút) hoặc 2× (TTL 1 giờ), fast mode gấp đôi. Nếu anh dùng gói Pro/Max thì đã trả cố định theo tháng, không bị tính thêm số này. Chưa tính giá riêng cho ngữ cảnh dài hay Batch. <span id="uUnpriced"></span></p>
   <div id="uTables"></div>
 </section>
 
@@ -544,6 +661,7 @@ function renderActivity() {
 
   // Tin nhắn
   const msgs = events.filter(e => e.tool === 'SendMessage' && e.event === 'PreToolUse').slice(-100).reverse();
+  $('#nMsg').textContent = msgs.length; $('#nTask').textContent = events.filter(e => e.event === 'TaskCreated' || e.event === 'TaskCompleted' || (e.event === 'PreToolUse' && /^Task(Create|Update)$|TodoWrite/.test(e.tool || ''))).length > 99 ? '99+' : '';
   $('#messages').innerHTML = msgs.length ? msgs.map(e => `<div class="list-group-item"><div class="small text-secondary">${fmtTime(e.ts)} · <b>${esc(agentLabel(e))}</b> → <b>${esc(e.to || '?')}</b></div>${esc(e.summary)}</div>`).join('')
     : '<div class="empty">Chưa có tin nhắn. Tin nhắn chỉ có khi chạy Agent Teams.</div>';
 
@@ -556,6 +674,9 @@ function renderActivity() {
     const tag = e.event === 'TaskCompleted' ? '<span class="badge bg-success-subtle text-success-emphasis">xong</span>' : e.event === 'TaskCreated' ? '<span class="badge bg-primary-subtle text-primary-emphasis">mới</span>' : `<span class="badge bg-secondary-subtle text-secondary-emphasis">${esc(e.tool)}</span>`;
     return `<div class="list-group-item"><div class="small text-secondary">${fmtTime(e.ts)} · ${esc(who)}</div>${tag} ${esc(subj)}</div>`;
   }).join('') : '<div class="empty">Chưa có task.</div>';
+  if (!$('#nTask').textContent) $('#nTask').textContent = tasks.length;
+  $('#nSess').textContent = list.length;
+  renderInsights();
 }
 function renderTimeline() {
   const fa = $('#fAgent').value, fe = $('#fEvent').value, ft = $('#fText').value.toLowerCase();
@@ -701,19 +822,19 @@ function personSvg(p) {
   return `<svg viewBox="0 0 220 172" aria-hidden="true">
     <ellipse cx="110" cy="166" rx="92" ry="6" opacity=".15"/>
     <rect x="76" y="72" width="68" height="62" rx="14" fill="var(--of-chair)"/>
-    <path d="M74 130c0-32 12-42 36-42s36 10 36 42z" fill="${p.shirt}"/>
-    <g class="head">${back}<rect x="103" y="74" width="14" height="16" rx="6" fill="${p.skin}"/><circle cx="110" cy="58" r="23" fill="${p.skin}"/>
+    <path class="who" d="M74 130c0-32 12-42 36-42s36 10 36 42z" fill="${p.shirt}"/>
+    <g class="head who">${back}<rect x="103" y="74" width="14" height="16" rx="6" fill="${p.skin}"/><circle cx="110" cy="58" r="23" fill="${p.skin}"/>
       <g class="open" fill="#1b1f24"><circle cx="101" cy="59" r="2.8"/><circle cx="119" cy="59" r="2.8"/></g>
       <path class="shut" d="M97 60q4-4 8 0M115 60q4-4 8 0" fill="none" stroke="#1b1f24" stroke-width="2" stroke-linecap="round"/>
       <path class="happy" d="M104 69q6 5 12 0" fill="none" stroke="#7c3a2d" stroke-width="2" stroke-linecap="round"/>
       <path class="sad" d="M104 72q6-5 12 0" fill="none" stroke="#7c3a2d" stroke-width="2" stroke-linecap="round"/>
       ${front}<path class="sweat" d="M138 44c5 7 4 11 0 11s-5-4 0-11z" fill="#5cb8f5"/></g>
-    <g class="up" fill="none" stroke-linecap="round"><path d="M80 106L62 70M140 106l18-36" stroke="${p.shirt}" stroke-width="13"/><path d="M61 66v-1M159 66v-1" stroke="${p.skin}" stroke-width="13"/></g>
+    <g class="up who" fill="none" stroke-linecap="round"><path d="M80 106L62 70M140 106l18-36" stroke="${p.shirt}" stroke-width="13"/><path d="M61 66v-1M159 66v-1" stroke="${p.skin}" stroke-width="13"/></g>
     <rect x="8" y="126" width="204" height="11" rx="3" fill="var(--of-desk)"/><path d="M18 137h184v8H18zM20 145h9v21h-9zM191 145h9v21h-9z" fill="var(--of-desk2)"/>
     ${PROP[p.prop]}
     <path d="M172 110h16v16h-16z" fill="#fff" stroke="#b9c2ce"/><path d="M188 113c8 0 8 9 0 9" fill="none" stroke="#b9c2ce" stroke-width="3"/>
     <path class="steam" d="M176 105c-3-4 3-6 0-10M184 105c-3-4 3-6 0-10" fill="none" stroke="#93a0b0" stroke-width="2" stroke-linecap="round"/>
-    <g class="down" fill="none" stroke-linecap="round"><g class="armL"><path d="M80 106l-5 13" stroke="${p.shirt}" stroke-width="13"/><path d="M76 122h5" stroke="${p.skin}" stroke-width="10"/></g><g class="armR"><path d="M140 106l5 13" stroke="${p.shirt}" stroke-width="13"/><path d="M144 122h-5" stroke="${p.skin}" stroke-width="10"/></g></g>
+    <g class="down who" fill="none" stroke-linecap="round"><g class="armL"><path d="M80 106l-5 13" stroke="${p.shirt}" stroke-width="13"/><path d="M76 122h5" stroke="${p.skin}" stroke-width="10"/></g><g class="armR"><path d="M140 106l5 13" stroke="${p.shirt}" stroke-width="13"/><path d="M144 122h-5" stroke="${p.skin}" stroke-width="10"/></g></g>
     <rect class="scr" x="82" y="93" width="56" height="34" rx="4" fill="#c3cbd6"/><rect x="78" y="125" width="64" height="4" rx="2" fill="#97a2b1"/><circle class="led" cx="110" cy="110" r="5"/>
     <g class="ic ic-term"><rect x="84" y="95" width="52" height="30" rx="3" fill="#1e2633"/><path d="M88 100l4 3-4 3" stroke="#4ade80" stroke-width="2" fill="none"/><rect class="ln" x="95" y="101.8" width="30" height="2.6" fill="#4ade80"/><rect class="ln l2" x="88" y="109" width="40" height="2.6" fill="#8ab4f8"/><rect class="cur" x="88" y="116" width="5" height="4" fill="#e6e9ef"/></g>
     <g class="ic ic-edit"><rect x="91" y="95" width="38" height="30" fill="#fff"/><rect class="ln" x="95" y="99" width="27" height="2.6" fill="#7d8a9a"/><rect class="ln l2" x="95" y="105" width="22" height="2.6" fill="#7d8a9a"/><rect class="ln l3" x="95" y="111" width="27" height="2.6" fill="#7d8a9a"/><path d="M122 121l7-12 3 2-7 12-4 1z" fill="#f2b632"/></g>
@@ -722,27 +843,37 @@ function personSvg(p) {
     <g class="ic ic-test"><path d="M105 97h10M107 97v9l-8 14c-1 2 0 4 2 4h18c2 0 3-2 2-4l-8-14v-9" fill="#e8f6ff" stroke="#5b6778" stroke-width="2"/><path d="M101.5 118l4-7h9l4 7z" fill="#4ade80"/><circle class="bub" cx="108" cy="115" r="1.7" fill="#fff"/><circle class="bub b2" cx="113" cy="117" r="1.4" fill="#fff"/></g>
     <g class="ic ic-think" fill="#5b6778"><circle cx="100" cy="110" r="3.5"/><circle cx="110" cy="110" r="3.5"/><circle cx="120" cy="110" r="3.5"/></g>
     <g class="ic ic-msg"><rect x="96" y="101" width="28" height="19" rx="2" fill="#fff" stroke="#7d8a9a" stroke-width="1.5"/><path d="M96 102l14 10 14-10" fill="none" stroke="#7d8a9a" stroke-width="1.5"/></g>
-    <g class="sign"><path d="M160 66V40" stroke="#8a6a45" stroke-width="3"/><rect x="146" y="12" width="46" height="28" rx="4" fill="#f5b942" stroke="#9a6700" stroke-width="2"/><text x="169" y="32" font-size="16" font-weight="800" text-anchor="middle" fill="#3b2a00">!?</text></g>
+    <g class="sign who"><path d="M160 66V40" stroke="#8a6a45" stroke-width="3"/><rect x="146" y="12" width="46" height="28" rx="4" fill="#f5b942" stroke="#9a6700" stroke-width="2"/><text x="169" y="32" font-size="16" font-weight="800" text-anchor="middle" fill="#3b2a00">!?</text></g>
     <g class="smoke" fill="#ff8a8a" opacity=".8"><circle cx="130" cy="89" r="5"/><circle cx="137" cy="80" r="4"/><circle cx="143" cy="72" r="3"/></g>
-    <g class="zzz" fill="var(--muted)" font-weight="700"><text x="142" y="44" font-size="13">z</text><text x="152" y="32" font-size="17">z</text><text x="165" y="18" font-size="21">Z</text></g></svg>`;
+    <g class="zzz who" fill="var(--muted)" font-weight="700"><text x="142" y="44" font-size="13">z</text><text x="152" y="32" font-size="17">z</text><text x="165" y="18" font-size="21">Z</text></g></svg>`;
 }
 let officeAg = {}, officeRuns = [], officeNames = '';
 const OF_STATE = { perm: ['perm', 'Chờ cấp quyền'], run: ['run', 'Đang làm'], err: ['err', 'Gặp lỗi'], idle: ['idle', 'Đang chờ'], done: ['ok', 'Xong việc'], off: ['', 'Nghỉ'] };
 // ---------- Văn phòng 3D ----------
 // Camera ở mép trên, nhìn xuống sàn. Bàn xếp theo hàng: hàng sau ở sâu hơn nên nhỏ hơn và nằm cao hơn.
-let office3d = store('office3d') === '1';
+let ofMode = store('ofMode') || (store('office3d') === '1' ? '3d' : '2d'), office3d = ofMode === '3d';
+function setOfMode(m) {
+  ofMode = m; office3d = m === '3d'; store('ofMode', m);
+  $('#activity').classList.toggle('list', m === 'list'); $('#ofList').hidden = m !== 'list';
+  document.querySelectorAll('#ofModes .btn').forEach(b => { const on = b.dataset.m === m; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+  layout3d(); renderOffice();
+}
+$('#ofModes').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) setOfMode(b.dataset.m); });
 function layout3d() {
   const room = $('.of-room'), wall = $('.of-wall'), seats = [...document.querySelectorAll('.of-seat')];
   const W = room.clientWidth, on = office3d && W >= 700 && seats.length > 0;
   room.classList.toggle('d3', on);
-  $('#ofView').textContent = office3d ? '▦ 2D' : '🧊 3D';
-  $('#ofView').setAttribute('aria-label', office3d ? 'Chuyển văn phòng sang 2D' : 'Chuyển văn phòng sang 3D');
   const parts = [wall, ...seats, ...room.querySelectorAll('.of-3d')];
-  if (!on) { room.style.cssText = ''; parts.forEach(x => x.style.cssText = ''); return; }
+  if (!on) { room.style.cssText = ''; parts.forEach(x => x.style.cssText = ''); setupCrowd(null); return; }
   const n = seats.length, C = W >= 1150 ? 4 : 3, R = Math.ceil(n / C);
   // P: độ sâu phối cảnh; E: độ cao mắt (âm = phía trên phòng, nhìn từ trên xuống); dz: khoảng cách giữa các dãy bàn
-  const P = 1800, E = -300, yF = 880, H = yF + 64, dz = 650, z0 = 40, D = z0 + (R - 1) * dz + 220;
-  const sw = Math.min(240, W / C - 24), cx = W / 2, k = (P + D) / P;
+  const P = 1800, E = -300, yF = 880, H = yF + 64, dz = 650, z0 = 40, D = Math.max(900, z0 + (R - 1) * dz + 220);
+  // Bàn làm việc ở bên trái; bên phải là góc giải lao (bóng bàn, máy game, sofa, cà phê)
+  const LW = Math.min(460, Math.max(300, W * .34)), AW = W - LW, acx = AW / 2;
+  // Dãy sau được phóng to bù phối cảnh, nên chọn bề rộng bàn sao cho dãy sau vẫn không chồng lên nhau
+  const scBack = P / (P + z0 + (R - 1) * dz);
+  const sw = Math.min(240, (AW / C - 24) * Math.sqrt(scBack)), k = (P + D) / P, desks = {};
+  let right = 0;
   room.style.cssText = `height:${H}px;perspective:${P}px;perspective-origin:50% ${E}px`;
   // Sàn: mặt phẳng nằm ngang từ mép trước (z=0) vào sâu D
   const floor = room.querySelector('.of-floor3');
@@ -758,14 +889,212 @@ function layout3d() {
   seats.forEach((s, i) => {
     const r = Math.floor(i / C), c = i % C, inRow = Math.min(C, n - r * C);
     const z = z0 + (R - 1 - r) * dz, sc = P / (P + z);
-    const xd = cx + (c - (inRow - 1) / 2) * (W / C);
-    const x = cx + (xd - cx) / Math.sqrt(sc);   // bù một phần độ chụm của phối cảnh
+    const xd = acx + (c - (inRow - 1) / 2) * (AW / C);
+    // Bù một phần độ chụm của phối cảnh, nhưng không để bàn ngoài cùng lấn vào tường trái
+    const lim = (acx - 12 - sw / 2 / Math.sqrt(sc)) / Math.max(1, (C - 1) / 2 * (AW / C));
+    const x = acx + (xd - acx) * Math.min(1 / Math.sqrt(sc), lim);
+    right = Math.max(right, x + sw / 2 / Math.sqrt(sc));
+    desks[s.dataset.n] = { x, z };
     // Phóng to bù một phần cho dãy sau để chữ vẫn đọc được
     s.style.cssText = `width:${sw}px;left:${x - sw / 2}px;bottom:${H - yF}px;transform:translateZ(${-z}px) scale(${(1 / Math.sqrt(sc)).toFixed(3)})`;
   });
+  setupCrowd({ W, H, yF, P, D, u: sw / 220, x0: right + 16, x1: W - 24, desks });
 }
-$('#ofView').onclick = () => { office3d = !office3d; store('office3d', office3d ? '1' : '0'); layout3d(); };
+setTimeout(() => setOfMode(ofMode));
 let l3dTimer; addEventListener('resize', () => { clearTimeout(l3dTimer); l3dTimer = setTimeout(layout3d, 150); });
+// ---------- Nhân viên đi lại trong văn phòng 3D ----------
+// Rảnh việc thì rời bàn sang góc giải lao (bóng bàn, máy game, sofa, cà phê, tán gẫu, đi dạo); có việc thì quay về bàn ngồi làm.
+function standSvg(p) {
+  const [back, front] = HAIR[p.look](p.hair), arm = x => `stroke="${p.shirt}" stroke-width="12" stroke-linecap="round" fill="none"`;
+  return `<svg viewBox="60 0 100 270" aria-hidden="true">
+    <ellipse cx="110" cy="262" rx="30" ry="6" opacity=".18"/>
+    <g class="lg lgL"><rect x="97" y="176" width="12" height="80" rx="5" fill="#34405a"/><ellipse cx="101" cy="257" rx="9" ry="5" fill="#1f2530"/></g>
+    <g class="lg lgR"><rect x="111" y="176" width="12" height="80" rx="5" fill="#34405a"/><ellipse cx="119" cy="257" rx="9" ry="5" fill="#1f2530"/></g>
+    <g class="up3">
+      <g class="am amL"><path d="M90 102l-8 56" ${arm()}/><circle cx="81" cy="164" r="6" fill="${p.skin}"/></g>
+      <path d="M88 184v-66c0-20 10-28 22-28s22 8 22 28v66z" fill="${p.shirt}"/>
+      <g class="hd3">${back}<rect x="103" y="74" width="14" height="18" rx="6" fill="${p.skin}"/><circle cx="110" cy="58" r="23" fill="${p.skin}"/>
+        <g fill="#1b1f24"><circle cx="101" cy="59" r="2.8"/><circle cx="119" cy="59" r="2.8"/></g>
+        <path d="M104 69q6 5 12 0" fill="none" stroke="#7c3a2d" stroke-width="2" stroke-linecap="round"/>${front}</g>
+      <g class="hold pad"><rect x="94" y="138" width="32" height="15" rx="7" fill="#2b3340"/><circle cx="101" cy="145" r="2.5" fill="#4ade80"/><circle cx="119" cy="145" r="2.5" fill="#ff6b6b"/></g>
+      <g class="am amR"><path d="M130 102l8 56" ${arm()}/><circle cx="139" cy="164" r="6" fill="${p.skin}"/>
+        <g class="hold paddle"><path d="M139 167v9" stroke="#8a6a45" stroke-width="4"/><circle cx="139" cy="184" r="10" fill="#d6453d"/></g>
+        <g class="hold cup"><rect x="133" y="158" width="12" height="15" rx="2" fill="#fff" stroke="#b9c2ce"/></g></g>
+    </g></svg>`;
+}
+// Đồ đạc góc giải lao: [rộng, cao] theo đơn vị bản vẽ, và hình
+const LOUNGE = {
+  pingpong: [300, `<svg viewBox="0 0 300 120" aria-hidden="true"><ellipse cx="150" cy="114" rx="140" ry="6" opacity=".15"/>
+    <path d="M30 62h10v50H30zM260 62h10v50h-10z" fill="#3b4453"/><rect x="10" y="44" width="280" height="18" rx="3" fill="#2f7d55" stroke="#fff" stroke-width="2"/>
+    <path d="M150 44v18" stroke="#fff" stroke-width="2"/><rect x="146" y="28" width="8" height="17" fill="rgba(255,255,255,.75)"/>
+    <g class="ball"><g class="ballx"><circle class="bally" cx="75" cy="36" r="5" fill="#ff9f43"/></g></g></svg>`],
+  arcade: [90, `<svg viewBox="0 0 90 200" aria-hidden="true"><ellipse cx="45" cy="196" rx="44" ry="5" opacity=".15"/>
+    <path d="M8 196V30l10-22h54l10 22v166z" fill="#5b3fa8"/><rect x="16" y="13" width="58" height="15" rx="3" fill="#ffd75e"/>
+    <text x="45" y="25" font-size="10" font-weight="800" text-anchor="middle" fill="#5b3fa8">GAME</text><rect x="16" y="36" width="58" height="48" rx="4" fill="#10131a"/>
+    <g><rect class="px" x="24" y="46" width="8" height="8" fill="#4ade80"/><rect class="px" x="40" y="58" width="8" height="8" fill="#ff6b6b"/><rect class="px" x="56" y="44" width="8" height="8" fill="#5cc8ff"/><rect class="px" x="32" y="70" width="8" height="8" fill="#ffd75e"/></g>
+    <path d="M6 92h78l-6 18H12z" fill="#3e2a7a"/><circle cx="30" cy="99" r="5" fill="#ff6b6b"/><circle cx="58" cy="99" r="4" fill="#4ade80"/><circle cx="68" cy="99" r="4" fill="#5cc8ff"/></svg>`],
+  sofaBack: [240, `<svg viewBox="0 0 240 110" aria-hidden="true"><path d="M20 22c0-12 8-18 20-18h160c12 0 20 6 20 18v84H20z" fill="#b8644a"/><path d="M120 10v70" stroke="#9c523b" stroke-width="3"/></svg>`],
+  sofaFront: [240, `<svg viewBox="0 0 240 110" aria-hidden="true"><ellipse cx="120" cy="106" rx="118" ry="5" opacity=".15"/>
+    <rect x="22" y="60" width="196" height="40" rx="9" fill="#d47c5c"/><path d="M120 62v36" stroke="#b8644a" stroke-width="2"/>
+    <rect x="2" y="40" width="34" height="62" rx="12" fill="#a85a40"/><rect x="204" y="40" width="34" height="62" rx="12" fill="#a85a40"/>
+    <path d="M30 100v8M210 100v8" stroke="#3b2a20" stroke-width="5"/></svg>`],
+  coffee: [120, `<svg viewBox="0 0 120 140" aria-hidden="true"><ellipse cx="60" cy="136" rx="58" ry="5" opacity=".15"/>
+    <rect x="4" y="70" width="112" height="66" rx="4" fill="#8a6a45"/><rect y="64" width="120" height="10" rx="3" fill="#6b5236"/>
+    <rect x="22" y="18" width="46" height="46" rx="5" fill="#3b4453"/><rect x="30" y="26" width="30" height="10" rx="2" fill="#5cc8ff"/><rect x="38" y="44" width="14" height="18" fill="#c3cbd6"/>
+    <rect x="82" y="48" width="13" height="16" rx="2" fill="#fff" stroke="#b9c2ce"/>
+    <path class="steam2" d="M85 44c-3-4 3-6 0-10M92 44c-3-4 3-6 0-10" fill="none" stroke="#93a0b0" stroke-width="2" stroke-linecap="round"/></svg>`],
+  cooler: [50, `<svg viewBox="0 0 50 140" aria-hidden="true"><ellipse cx="25" cy="136" rx="24" ry="4" opacity=".15"/>
+    <rect x="8" y="58" width="34" height="78" rx="4" fill="#e6e9ef" stroke="#b9c2ce"/><path d="M12 8h26v42c0 7-26 7-26 0z" fill="#8fd0ff" opacity=".85"/><rect x="18" y="72" width="14" height="6" fill="#5b6778"/></svg>`],
+  plant: [60, `<svg viewBox="0 0 60 120" aria-hidden="true"><ellipse cx="30" cy="116" rx="22" ry="4" opacity=".15"/>
+    <g fill="#3f9a5a"><ellipse cx="18" cy="48" rx="9" ry="22" transform="rotate(-25 18 48)"/><ellipse cx="42" cy="48" rx="9" ry="22" transform="rotate(25 42 48)"/><ellipse cx="30" cy="38" rx="9" ry="26"/></g>
+    <path d="M14 82h32l-4 34H18z" fill="#c9784f"/></svg>`],
+};
+// Chỗ chơi: [tư thế, biểu tượng trên đầu, chữ trong bong bóng]
+const SPOT = {
+  ppA: ['pp', '🏓', '🏓 Đang chơi bóng bàn'], ppB: ['pp', '🏓', '🏓 Đang chơi bóng bàn'],
+  arcade: ['arcade', '🕹️', '🕹️ Đang chơi điện tử'],
+  sofaA: ['sofa', '🎮', '🎮 Đang chơi game trên sofa'], sofaB: ['sofa', '🎮', '🎮 Đang chơi game trên sofa'],
+  coffee: ['coffee', '☕', '☕ Đang uống cà phê'],
+  chatA: ['chat', '💬', '💬 Đang tán gẫu'], chatB: ['chat', '💬', '💬 Đang tán gẫu'],
+  wander: ['walk', '', '🚶 Đang đi dạo'],
+};
+const PAIR = { ppA: 'ppB', ppB: 'ppA', sofaA: 'sofaB', sofaB: 'sofaA', chatA: 'chatB', chatB: 'chatA' };
+let crowd = null, crowdRaf = 0;
+const seatOf = n => document.querySelector(`.of-seat[data-n="${CSS.escape(n)}"]`);
+const rnd = (a, b) => a + Math.random() * (b - a);
+// Đặt một vật đứng thẳng tại (x, z) trên sàn; dãy sau được phóng to bù giống bàn làm việc
+function place3d(el, x, z, w) {
+  const g = crowd.g, s = 1 / Math.sqrt(g.P / (g.P + z));
+  el.style.cssText = `width:${w.toFixed(1)}px;bottom:${g.H - g.yF}px;transform:translate3d(${(x - w / 2).toFixed(1)}px,0,${(-z).toFixed(1)}px) scale(${s.toFixed(3)})`;
+}
+function setupCrowd(g) {
+  const box = $('#ofCrowd');
+  const key = g && motionOK() ? [g.W, g.D, Object.keys(g.desks).join()].join('|') : '';
+  if (crowd && crowd.key === key) return;
+  document.querySelectorAll('.of-seat.away').forEach(s => s.classList.remove('away'));
+  box.innerHTML = '';
+  const old = crowd; crowd = null;
+  if (!key) return;
+  const { x0, x1, D, u } = g, mid = (x0 + x1) / 2, Lw = x1 - x0;
+  const zB = D - 110, zT = Math.max(300, D * .42), zC = Math.max(zT + 180, D * .7), zS = 150;
+  const tw = Math.min(220, Lw - 90), cool = x0 + Lw * .3;
+  crowd = { key, g, ws: {}, state: old ? old.state : {}, text: old ? old.text : {}, t: 0, ex: x0 + 12, props: {} };
+  const prop = (id, kind, x, z, w) => {
+    const el = document.createElement('div'); el.className = 'of-prop'; el.innerHTML = LOUNGE[kind][1];
+    box.append(el); crowd.g = g; place3d(el, x, z, w || LOUNGE[kind][0] * u); crowd.props[id] = el;
+  };
+  prop('table', 'pingpong', mid, zT, tw);
+  prop('arcade', 'arcade', x0 + 45, zB);
+  prop('sofaBack', 'sofaBack', mid, zS + 28);
+  prop('sofaFront', 'sofaFront', mid, zS - 28);
+  prop('coffee', 'coffee', x1 - 55, zB);
+  prop('cooler', 'cooler', cool, zC);
+  prop('plant', 'plant', x1 - 20, zC - 60);
+  // Vị trí đứng/ngồi; f: quay mặt sang trái
+  const sp = (x, z, f) => ({ x, z, f, by: null });
+  crowd.spots = {
+    ppA: sp(mid - tw / 2 - 20, zT, false), ppB: sp(mid + tw / 2 + 20, zT, true),
+    arcade: sp(x0 + 45 + 58, zB - 30, true),
+    sofaA: sp(mid - 48, zS, false), sofaB: sp(mid + 48, zS, true),
+    coffee: sp(x1 - 55 - 66, zB - 30, false),
+    chatA: sp(cool - 46, zC - 22, false), chatB: sp(cool + 50, zC - 22, true),
+  };
+  for (const [n, d] of Object.entries(g.desks)) {
+    const p = STAFF[n] || STAFF['qa-tester'], el = document.createElement('div');
+    el.className = 'of-walker'; el.hidden = true; el.dataset.p = 'walk';
+    el.innerHTML = `<span class="tag"></span><div class="fl"><div class="inner">${standSvg(p)}</div></div>`;
+    box.append(el);
+    // fz: lối đi trước bàn
+    crowd.ws[n] = { el, dx: d.x, fz: Math.max(15, d.z - 70), x: d.x, z: d.z, mode: 'desk', path: [], spot: null, leaveAt: Date.now() + rnd(1000, 8000), w: 80 * u };
+  }
+  if (!crowdRaf) crowdRaf = requestAnimationFrame(crowdTick);
+}
+// Chữ trong bong bóng khi nhân viên không ngồi ở bàn
+function walkerText(n) {
+  const w = crowd && crowd.ws[n];
+  if (!w || w.mode === 'desk') return '';
+  if (w.mode === 'returning') return '🏃 Về chỗ làm việc';
+  if (w.mode === 'away' && w.spot) return SPOT[w.spot][2];
+  return '🚶 Đi giải lao';
+}
+function setMode(n, w, mode) {
+  w.mode = mode;
+  const seat = seatOf(n); if (!seat) return;
+  const t = walkerText(n) || crowd.text[n] || '', b = seat.querySelector('.of-bubble span');
+  if (b && b.textContent !== t) { b.textContent = t; b.parentElement.title = t; }
+}
+function pickSpot(w) {
+  const opts = [];
+  for (const [id, s] of Object.entries(crowd.spots)) {
+    if (s.by || id === w.spot) continue;
+    opts.push([id, PAIR[id] && crowd.spots[PAIR[id]].by ? 5 : 1]);   // ưu tiên chỗ đang có bạn chờ chơi cùng
+  }
+  opts.push(['wander', 1.2]);
+  let r = Math.random() * opts.reduce((a, o) => a + o[1], 0);
+  for (const [id, wt] of opts) if ((r -= wt) <= 0) return id;
+  return 'wander';
+}
+function goSpot(n, w, id) {
+  if (w.spot && crowd.spots[w.spot]) crowd.spots[w.spot].by = null;
+  w.spot = id;
+  const g = crowd.g, t = id === 'wander' ? { x: rnd(g.x0 + 30, g.x1 - 30), z: rnd(80, g.D - 160) } : crowd.spots[id];
+  if (id !== 'wander') t.by = n;
+  w.path.push([t.x, t.z]);
+}
+function stepWalker(n, w, dt, now) {
+  const st = crowd.state[n] || 'off', busy = /^(run|perm|err)$/.test(st);
+  if (w.mode === 'desk') {
+    if (busy) { w.leaveAt = 0; return; }
+    if (!w.leaveAt) w.leaveAt = now + (st === 'done' ? 3500 : rnd(4000, 10000));
+    if (now < w.leaveAt) return;
+    w.leaveAt = 0; w.x = w.dx; w.z = w.fz; w.spot = null; w.path = [[crowd.ex, w.fz]];
+    goSpot(n, w, pickSpot(w));
+    const seat = seatOf(n); if (seat) seat.classList.add('away');
+    w.el.hidden = false; setMode(n, w, 'leaving');
+  } else if (busy && w.mode !== 'returning') {
+    // Có việc: bỏ dở trò chơi, đi về bàn
+    if (w.spot && crowd.spots[w.spot]) crowd.spots[w.spot].by = null;
+    w.spot = null;
+    w.path = Math.abs(w.z - w.fz) < 5 ? [[w.dx, w.fz]] : [[crowd.ex, w.fz], [w.dx, w.fz]];
+    setMode(n, w, 'returning');
+  } else if (w.mode === 'away' && now >= w.stay) {
+    goSpot(n, w, pickSpot(w)); setMode(n, w, 'leaving');
+  }
+  if (w.path.length) {
+    const [tx, tz] = w.path[0], ddx = tx - w.x, ddz = tz - w.z, dist = Math.hypot(ddx, ddz), step = 150 * dt;
+    if (w.el.dataset.p !== 'walk') { w.el.dataset.p = 'walk'; w.el.firstElementChild.textContent = ''; }
+    if (Math.abs(ddx) > 1) w.el.classList.toggle('flip', ddx < 0);
+    if (dist <= step) { w.x = tx; w.z = tz; w.path.shift(); }
+    else { w.x += ddx / dist * step; w.z += ddz / dist * step; }
+    place3d(w.el, w.x, w.z, w.w);
+    if (w.path.length) return;
+    if (w.mode === 'returning') {
+      w.el.hidden = true;
+      const seat = seatOf(n); if (seat) seat.classList.remove('away');
+      setMode(n, w, 'desk');
+      return;
+    }
+    // Tới chỗ chơi
+    const [pose, tag] = SPOT[w.spot], s = crowd.spots[w.spot];
+    w.el.dataset.p = pose; w.el.firstElementChild.textContent = tag;
+    if (s) w.el.classList.toggle('flip', s.f);
+    w.stay = now + (w.spot === 'wander' ? rnd(2000, 4000) : rnd(12000, 30000));
+    setMode(n, w, 'away');
+  }
+}
+function crowdTick(t) {
+  crowdRaf = 0;
+  if (!crowd) return;
+  const dt = crowd.t ? Math.min(.1, (t - crowd.t) / 1000) : 0; crowd.t = t;
+  if (officeOn() && motionOK()) {
+    const now = Date.now();
+    for (const [n, w] of Object.entries(crowd.ws)) stepWalker(n, w, dt, now);
+    // Bóng chỉ nảy khi đủ hai người đứng ở hai đầu bàn
+    const at = id => { const b = crowd.spots[id].by, w = b && crowd.ws[b]; return w && w.mode === 'away' && w.spot === id; };
+    crowd.props.table.classList.toggle('on', !!(at('ppA') && at('ppB')));
+  }
+  crowdRaf = requestAnimationFrame(crowdTick);
+}
 function buildOffice() {
   const known = Object.keys(STAFF), rank = n => (known.indexOf(n) + 1) || 99;
   const names = agents.map(a => a.name).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
@@ -871,7 +1200,7 @@ function renderOffice() {
   const now = Date.now(), count = { perm: 0, run: 0, err: 0, idle: 0, done: 0, off: 0 }, sel = $('#fAgent').value;
   const put = (el, t) => { if (el.textContent !== t) el.textContent = t; };
   // Chỉ đổi thuộc tính, không vẽ lại, để cử động không bị giật
-  const cols = { run: [], perm: [] };
+  const cols = { run: [], perm: [] }, rows = [];
   document.querySelectorAll('.of-seat').forEach(el => {
     const name = el.dataset.n, w = workState(l => l === name, name, now), [dot, label] = OF_STATE[w.s];
     count[w.s]++;
@@ -884,20 +1213,82 @@ function renderOffice() {
     const k = w.s === 'run' ? w.kind || '' : '';
     if ((el.dataset.k || '') !== k) { if (k) el.dataset.k = k; else delete el.dataset.k; }
     el.classList.toggle('sel', sel === name);
-    const b = el.querySelector('.of-bubble'); put(b.firstElementChild, w.text); b.title = w.text;
+    if (crowd) { crowd.state[name] = w.s; crowd.text[name] = w.text; }
+    const bt = walkerText(name) || w.text, b = el.querySelector('.of-bubble'); put(b.firstElementChild, bt); b.title = bt;
     el.querySelector('.of-state .dot').className = 'dot ' + dot;
     const secs = w.s === 'run' && w.since ? Math.max(0, Math.round((now - w.since) / 1000)) : -1;
     put(el.querySelector('.of-state span'), label + (w.n > 1 ? ' · ' + w.n + ' phiên' : '') + (secs >= 0 ? ' · ⏱ ' + (secs < 60 ? secs + 's' : Math.floor(secs / 60) + 'm' + String(secs % 60).padStart(2, '0')) : ''));
     el.querySelector('.of-person').setAttribute('aria-label', `${name}: ${label}. ${w.text}. Bấm để lọc dòng thời gian.`);
+    rows.push({ name, w, dot, label, secs, text: bt });
   });
+  renderStats(count, cols, rows);
+  if (ofMode === 'list') renderOfList(rows, sel);
   renderKanban(cols);
   renderTicker();
   const m = workState(l => l.startsWith('Phiên chính'), '', now);
-  put($('#ofMain'), 'Phiên chính: ' + m.text);
+  put($('#ofMain'), m.text);
   const d = new Date(), h = d.getHours(), mi = d.getMinutes(), night = h < 6 || h >= 18;
   $('#ofHour').setAttribute('transform', `rotate(${h % 12 * 30 + mi / 2} 46 46)`);
   $('#ofMin').setAttribute('transform', `rotate(${mi * 6} 46 46)`);
   $('#ofSky').setAttribute('fill', night ? '#1d2a4d' : '#9fd3f5'); $('#ofSun').setAttribute('fill', night ? '#e8ecf5' : '#ffd75e');
+}
+
+// ---------- Ô số liệu đầu trang ----------
+const fmtSecs = s => s < 0 ? '' : s < 60 ? s + 's' : s < 3600 ? Math.floor(s / 60) + 'm' + String(s % 60).padStart(2, '0') : Math.floor(s / 3600) + 'h' + String(Math.floor(s % 3600 / 60)).padStart(2, '0');
+const roleOf = n => (STAFF[n] || {}).role || n;
+let statsHtml = '';
+function renderStats(count, cols, rows) {
+  const today = new Date().toDateString(), ev = events.filter(e => new Date(e.ts).toDateString() === today);
+  const calls = ev.filter(e => e.event === 'PreToolUse').length, fails = ev.filter(e => e.event === 'PostToolUseFailure' || e.status === 'error').length;
+  const sess = new Set(ev.map(e => e.session).filter(Boolean)).size;
+  const names = l => l.length ? l.map(roleOf).join(', ') : '—';
+  const errs = rows.filter(r => r.w.s === 'err').map(r => r.name);
+  const tiles = [
+    ['Đang làm', count.run, names(cols.run), 'lightning-charge-fill', '--accent', count.run > 0],
+    ['Chờ cấp quyền', count.perm, count.perm ? 'Mở Claude Code để cho phép' : 'Không có', 'shield-lock-fill', '--warn', count.perm > 0],
+    ['Gặp lỗi', count.err, names(errs), 'exclamation-octagon-fill', '--err', count.err > 0],
+    ['Rảnh', count.idle + count.done + count.off, `${count.idle} chờ · ${count.done} xong · ${count.off} nghỉ`, 'cup-hot-fill', '--idle', false],
+    ['Thao tác hôm nay', fmtN(calls), sess ? `trong ${sess} phiên` : 'Chưa có', 'tools', '--accent', false],
+    ['Lỗi hôm nay', fmtN(fails), calls ? `${(fails / calls * 100).toFixed(1)}% số lần gọi tool` : '—', 'bug-fill', '--err', false],
+  ];
+  const html = tiles.map(([t, v, d, ic, k, hot]) => `<div class="ac-kpi${hot ? ' hot' : ''}" style="--k:var(${k})"><div class="t"><i class="bi bi-${ic}"></i>${t}</div><div class="v">${v}</div><div class="d" title="${esc(d)}">${esc(d)}</div></div>`).join('');
+  if (html !== statsHtml) { statsHtml = html; $('#acStats').innerHTML = html; }
+}
+// ---------- Văn phòng dạng danh sách ----------
+const ST_ORDER = { perm: 0, err: 1, run: 2, idle: 3, done: 4, off: 5 };
+const KIND_IC = { term: 'terminal', edit: 'pencil', read: 'search', web: 'globe', test: 'beaker', think: 'lightbulb', msg: 'envelope' };
+let listHtml = '';
+function renderOfList(rows, sel) {
+  const r = [...rows].sort((a, b) => ST_ORDER[a.w.s] - ST_ORDER[b.w.s]);
+  const html = `<table class="table table-hover ac-list"><thead><tr><th>Nhân viên</th><th>Trạng thái</th><th>Đang làm / gần nhất</th><th class="text-end">Thời gian</th><th></th></tr></thead><tbody>`
+    + r.map(x => `<tr data-n="${esc(x.name)}" class="${sel === x.name ? 'table-active' : ''}" title="Bấm để lọc dòng thời gian theo ${esc(x.name)}">
+      <td><div class="d-flex align-items-center gap-2"><span class="ac-av" style="background:${staffColor(x.name)}">${esc(feedInitials(x.name))}</span><div class="lh-sm"><div class="fw-semibold">${esc(roleOf(x.name))}</div><div class="small text-secondary">${esc(x.name)}</div></div></div></td>
+      <td><span class="ac-st"><i class="dot ${x.dot}"></i>${esc(x.label)}${x.w.n > 1 ? ' · ' + x.w.n : ''}</span></td>
+      <td><div class="ac-now" title="${esc(x.text)}">${x.w.s === 'run' && KIND_IC[x.w.kind] ? `<i class="bi bi-${KIND_IC[x.w.kind]} me-1 text-secondary"></i>` : ''}${esc(x.text)}</div></td>
+      <td class="text-end text-nowrap" style="font-variant-numeric:tabular-nums">${x.secs >= 0 ? '⏱ ' + fmtSecs(x.secs) : '<span class="text-secondary">—</span>'}</td>
+      <td class="text-end"><button type="button" class="btn btn-sm btn-outline-primary of-give" aria-label="Giao việc cho ${esc(x.name)}">Giao việc</button></td></tr>`).join('')
+    + '</tbody></table>';
+  if (html !== listHtml) { listHtml = html; $('#ofList').innerHTML = html; }
+}
+// ---------- Nhịp làm việc + tool dùng nhiều ----------
+let insightKey = '';
+function renderInsights() {
+  const today = new Date().toDateString(), calls = events.filter(e => e.event === 'PreToolUse' && e.tool && new Date(e.ts).toDateString() === today);
+  const hours = Array(24).fill(0), tools = {};
+  for (const e of calls) { hours[new Date(e.ts).getHours()]++; tools[e.tool] = (tools[e.tool] || 0) + 1; }
+  const top = Object.entries(tools).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const key = hours.join() + '|' + top.join() + '|' + $('#acHours').clientWidth;
+  if (key === insightKey) return;
+  insightKey = key;
+  if (!calls.length) {
+    $('#acHours').innerHTML = $('#acTools').innerHTML = '<div class="empty py-3">Hôm nay chưa có thao tác nào.</div>';
+    return;
+  }
+  colChart($('#acHours'), { cats: hours.map((_, h) => String(h)), full: hours.map((_, h) => `${String(h).padStart(2, '0')}:00 – ${String(h).padStart(2, '0')}:59`),
+    fmt: v => fmtN(v) + ' lần', axisFmt: v => String(+v.toFixed(1)), series: [{ name: 'Dùng tool', color: '--s1', values: hours }] });
+  const short = t => t.replace(/^mcp__[^_]+(?:_[^_]+)*?__/, '');
+  hbarChart($('#acTools'), top.map(([t, n]) => ({ label: short(t), value: n, t })), v => fmtN(v),
+    x => `<div class="r"><span>Tool</span><span>${esc(x.t)}</span></div><div class="r"><span>Số lần</span><span>${fmtN(x.value)}</span></div><div class="r"><span>Tỉ lệ</span><span>${(x.value / calls.length * 100).toFixed(1)}%</span></div>`);
 }
 // Bảng công việc: Đang làm / Chờ quyền / Xong hôm nay
 let kbHtml = '';
@@ -937,17 +1328,19 @@ async function refreshOffice() {
   if (s) $('#ofHint').hidden = s.hooks;
   renderOffice();
 }
-$('#ofDesks').addEventListener('click', ev => {
-  const seat = ev.target.closest('.of-seat'); if (!seat) return;
+function officeClick(ev) {
+  const seat = ev.target.closest('.of-seat, tr[data-n]'); if (!seat) return;
   const n = seat.dataset.n;
   if (ev.target.closest('.of-give')) { showTab('run'); newThread(); $('#rAgent').value = n === 'project-manager' ? TEAM : n; if (isLocal()) $('#rModel').value = ''; syncLocal(); $('#rPrompt').focus(); return; }
-  if (!ev.target.closest('.of-person')) return;
+  if (seat.matches('.of-seat') && !ev.target.closest('.of-person')) return;
   const f = $('#fAgent');
   if (f.value === n) f.value = '';
   else if ([...f.options].some(o => o.value === n)) f.value = n;
   else return toast(n + ' chưa có hoạt động nào được ghi lại');
   renderTimeline(); renderOffice();
-});
+}
+$('#ofDesks').addEventListener('click', officeClick);
+$('#ofList').addEventListener('click', officeClick);
 $('#ofHook').addEventListener('click', () => showTab('settings'));
 $('#fAgent').addEventListener('change', renderOffice);
 setInterval(() => { if ($('#activity').classList.contains('on') && !document.hidden && $('#fFollow').checked) refreshOffice(); }, 3000);
@@ -1277,6 +1670,102 @@ $('#rPrompt').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shi
 $('#rGo').onclick = send;
 $('#rStop').onclick = async () => { if (curRun) { await post('/api/run/stop', { id: curRun }).catch(e => toast(e.message)); toast('Đã gửi lệnh dừng'); } };
 
+// ---------- Biểu đồ (SVG thuần) ----------
+const fmtUSD = v => '$' + Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: v && v < 1 ? 3 : 2 });
+const fmtShort = n => n >= 1e9 ? +(n / 1e9).toFixed(1) + ' tỷ' : n >= 1e6 ? +(n / 1e6).toFixed(1) + ' tr' : n >= 1e3 ? +(n / 1e3).toFixed(1) + ' N' : String(Math.round(n));
+const TK_TYPES = [['input', 'Input', '--s1'], ['cache_write', 'Ghi cache', '--s2'], ['cache_read', 'Đọc cache', '--s3'], ['output', 'Output', '--s4']];
+let vizTip;
+function tipShow(ev, html) {
+  if (!vizTip) { vizTip = document.createElement('div'); vizTip.className = 'viz-tip'; vizTip.setAttribute('role', 'tooltip'); document.body.append(vizTip); }
+  vizTip.innerHTML = html; vizTip.hidden = false;
+  const r = vizTip.getBoundingClientRect(), x = ev.clientX + 14, y = ev.clientY + 14;
+  vizTip.style.left = Math.min(x, innerWidth - r.width - 8) + 'px';
+  vizTip.style.top = (y + r.height > innerHeight - 8 ? ev.clientY - r.height - 10 : y) + 'px';
+}
+const tipHide = () => { if (vizTip) vizTip.hidden = true; };
+// Số tròn cho trục: 1, 2, 2.5, 5 × 10^n
+function niceMax(v) {
+  if (v <= 0) return 1;
+  const p = 10 ** Math.floor(Math.log10(v)), m = v / p;
+  return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
+}
+// Cột (xếp chồng nếu nhiều dãy). cats: nhãn trục x; series: [{name, color(var), values[]}]
+function colChart(el, { cats, full, series, fmt, axisFmt }) {
+  const W = Math.max(260, el.clientWidth), H = 210, ml = 52, mr = 6, mt = 8, mb = 24, pw = W - ml - mr, ph = H - mt - mb;
+  const sums = cats.map((_, i) => series.reduce((s, x) => s + (x.values[i] || 0), 0));
+  const top = niceMax(Math.max(...sums, 0)), y = v => mt + ph - v / top * ph;
+  const band = pw / cats.length, bw = Math.max(2, Math.min(36, band * .62));
+  let g = '';
+  for (let k = 0; k <= 4; k++) {   // lưới mảnh, nhãn trục bên trái
+    const v = top * k / 4, yy = y(v).toFixed(1);
+    g += `<line x1="${ml}" x2="${W - mr}" y1="${yy}" y2="${yy}" stroke="var(${k ? '--v-grid' : '--v-axis'})"/><text x="${ml - 6}" y="${+yy + 4}" text-anchor="end">${axisFmt(v)}</text>`;
+  }
+  const every = Math.ceil(cats.length / Math.max(1, Math.floor(pw / 46)));
+  cats.forEach((c, i) => {
+    const cx = ml + band * i + band / 2, x0 = cx - bw / 2;
+    let base = 0;
+    const segs = series.map(s => ({ s, v: s.values[i] || 0 })).filter(o => o.v > 0);
+    segs.forEach((o, j) => {
+      const y1 = y(base), y2 = y(base + o.v), last = j === segs.length - 1;
+      // khe 2px giữa các đoạn; đầu cột bo 4px, chân cột vuông trên trục
+      const h = Math.max(1, y1 - y2 - (last ? 0 : 2)), r = last ? Math.min(4, h, bw / 2) : 0, yt = y2 + (last ? 0 : 2);
+      g += r ? `<path d="M${x0} ${yt + h}V${yt + r}q0-${r} ${r}-${r}h${bw - 2 * r}q${r} 0 ${r} ${r}V${yt + h}z" fill="var(${o.s.color})"/>`
+        : `<rect x="${x0}" y="${yt}" width="${bw}" height="${h}" fill="var(${o.s.color})"/>`;
+      base += o.v;
+    });
+    if (i % every === 0) g += `<text x="${cx}" y="${H - 6}" text-anchor="middle">${esc(c)}</text>`;
+    g += `<rect class="band" data-i="${i}" x="${ml + band * i}" y="${mt}" width="${band}" height="${ph}"/>`;
+  });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${esc(el.dataset.label || '')}">${g}</svg>`;
+  el.querySelectorAll('.band').forEach(b => {
+    const i = +b.dataset.i;
+    const html = () => `<b>${esc(full[i])}</b>` + series.map(s => `<div class="r"><span><i style="background:var(${s.color})"></i>${esc(s.name)}</span><span>${fmt(s.values[i] || 0)}</span></div>`).join('')
+      + (series.length > 1 ? `<div class="r t"><span>Tổng</span><span>${fmt(sums[i])}</span></div>` : '');
+    b.addEventListener('mousemove', ev => tipShow(ev, html()));
+    b.addEventListener('mouseleave', tipHide);
+  });
+}
+// Thanh ngang có nhãn tên và giá trị ở mỗi dòng
+function hbarChart(el, rows, fmt, extra) {
+  const max = Math.max(...rows.map(r => r.value), 0) || 1;
+  el.innerHTML = `<div class="hb">${rows.map((r, i) => `<div class="row-h" data-i="${i}"><div class="nm" title="${esc(r.label)}">${esc(r.label)}</div>
+    <div class="tr"><div class="br" style="width:${(r.value / max * 100).toFixed(2)}%;background:var(${r.color || '--s1'})"></div></div><div class="vl">${fmt(r.value)}</div></div>`).join('')}</div>`;
+  el.querySelectorAll('.row-h').forEach(row => {
+    const r = rows[+row.dataset.i];
+    row.addEventListener('mousemove', ev => tipShow(ev, `<b>${esc(r.label)}</b>${extra(r)}`));
+    row.addEventListener('mouseleave', tipHide);
+  });
+}
+let usageData = null;
+function renderUsageCharts() {
+  const r = usageData, box = $('#uCharts');
+  if (!r || !r.total.calls) { box.innerHTML = ''; return; }
+  // Đủ mọi ngày trong khoảng (ngày không dùng = 0) để trục thời gian không bị nhảy cóc
+  const byDay = Object.fromEntries(r.by.day.map(d => [d.name, d])), days = [], iso = d => d.toLocaleDateString('sv-SE');
+  const names = r.by.day.map(d => d.name).sort(), last = new Date(), nd = +$('#uDays').value;
+  let d = nd ? new Date(last.getFullYear(), last.getMonth(), last.getDate() - nd + 1) : new Date(names[0] + 'T00:00');
+  for (; iso(d) <= iso(last); d.setDate(d.getDate() + 1)) days.push(iso(d));
+  const rows = days.map(k => byDay[k] || {}), dm = k => k.slice(8) + '/' + k.slice(5, 7);
+  const full = days.map(k => new Date(k + 'T00:00').toLocaleDateString('vi-VN', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' }));
+  const card = (id, title, sub, legend) => `<div class="col"><div class="card h-100"><div class="card-body"><h6>${title}</h6><div class="sub">${sub}</div>${legend || ''}<div id="${id}" data-label="${esc(title)}"></div></div></div></div>`;
+  const legend = `<div class="lg">${TK_TYPES.map(([, n, c]) => `<span><i style="background:var(${c})"></i>${n}</span>`).join('')}</div>`;
+  const cb = r.total.cost_by;
+  box.innerHTML = `<div class="row row-cols-1 row-cols-xl-2 g-3 viz">
+    ${card('vTokDay', 'Token theo ngày', 'Chia theo loại token', legend)}
+    ${card('vCostDay', 'Chi phí ước tính theo ngày', 'Nếu trả theo giá API (USD)')}
+    ${card('vCostAgent', 'Chi phí ước tính theo agent', 'Tổng trong khoảng thời gian đã chọn')}
+    ${card('vCostType', 'Tiền đi vào đâu', 'Chi phí ước tính theo loại token')}</div>`;
+  colChart($('#vTokDay'), { cats: days.map(dm), full, fmt: fmtN, axisFmt: fmtShort,
+    series: TK_TYPES.map(([k, n, c]) => ({ name: n, color: c, values: rows.map(x => x[k] || 0) })) });
+  colChart($('#vCostDay'), { cats: days.map(dm), full, fmt: fmtUSD, axisFmt: v => '$' + +v.toFixed(2),
+    series: [{ name: 'Chi phí', color: '--s1', values: rows.map(x => x.cost || 0) }] });
+  hbarChart($('#vCostAgent'), r.by.agent.slice(0, 10).map(a => ({ label: a.name, value: a.cost, a })).sort((a, b) => b.value - a.value), fmtUSD,
+    x => `<div class="r"><span>Chi phí</span><span>${fmtUSD(x.a.cost)}</span></div><div class="r"><span>Token</span><span>${fmtN(x.a.total)}</span></div><div class="r"><span>Lượt gọi</span><span>${fmtN(x.a.calls)}</span></div>`);
+  hbarChart($('#vCostType'), TK_TYPES.map(([k, n, c]) => ({ label: n, value: cb[k], color: c, tokens: r.total[k] })), fmtUSD,
+    x => `<div class="r"><span>Chi phí</span><span>${fmtUSD(x.value)}</span></div><div class="r"><span>Token</span><span>${fmtN(x.tokens)}</span></div><div class="r"><span>% chi phí</span><span>${(x.value / (r.total.cost || 1) * 100).toFixed(1)}%</span></div>`);
+}
+let vizTimer; addEventListener('resize', () => { clearTimeout(vizTimer); vizTimer = setTimeout(() => { if ($('#usage').classList.contains('on')) renderUsageCharts(); }, 150); });
+
 // ---------- Token ----------
 const fmtN = n => Number(n || 0).toLocaleString('vi-VN');
 let usageSeq = 0, usageTab = 'agent';
@@ -1287,11 +1776,13 @@ async function loadUsage() {
   try { r = await api('/api/usage?days=' + $('#uDays').value + '&tz=' + encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC')); }
   catch (e) { if (seq === usageSeq) $('#uState').textContent = 'Lỗi: ' + e.message; return; }
   if (seq !== usageSeq) return; // đã đổi khoảng thời gian
-  const t = r.total;
+  const t = r.total; usageData = r;
   $('#uState').textContent = 'Cập nhật ' + new Date().toLocaleTimeString('vi-VN', { hour12: false });
   $('#uCards').innerHTML = [['Tổng token', t.total, fmtN(t.calls) + ' lượt gọi · ' + fmtN(r.sessions) + ' phiên', 'stack'], ['Input', t.input, 'không qua cache', 'box-arrow-in-right'],
-    ['Ghi cache', t.cache_write, 'input lưu vào cache', 'database-add'], ['Đọc cache', t.cache_read, 'input dùng lại từ cache', 'database-check'], ['Output', t.output, 'Claude viết ra, gồm cả suy nghĩ', 'pencil-square']]
-    .map(([n, v, d, i]) => `<div class="col"><div class="card h-100"><div class="card-body d-flex gap-3"><span class="stat-ico"><i class="bi bi-${i}"></i></span><div><div class="small text-secondary">${n}</div><div class="stat-val">${fmtN(v)}</div><div class="small text-secondary">${d}</div></div></div></div></div>`).join('');
+    ['Ghi cache', t.cache_write, 'input lưu vào cache', 'database-add'], ['Đọc cache', t.cache_read, 'input dùng lại từ cache', 'database-check'], ['Output', t.output, 'Claude viết ra, gồm cả suy nghĩ', 'pencil-square'], ['Chi phí ước tính', fmtUSD(t.cost), 'nếu trả theo giá API key', 'currency-dollar']]
+    .map(([n, v, d, i]) => `<div class="col"><div class="card h-100"><div class="card-body d-flex gap-3"><span class="stat-ico"><i class="bi bi-${i}"></i></span><div><div class="small text-secondary">${n}</div><div class="stat-val">${typeof v === 'string' ? v : fmtN(v)}</div><div class="small text-secondary">${d}</div></div></div></div></div>`).join('');
+  $('#uUnpriced').textContent = r.unpriced && r.unpriced.length ? 'Chưa có giá cho: ' + r.unpriced.join(', ') + ' (không tính vào chi phí).' : '';
+  renderUsageCharts();
   if (!t.calls) {
     $('#uTables').innerHTML = `<div class="card empty"><div>${r.found ? 'Không có lượt gọi nào trong khoảng thời gian này.' : 'Chưa có phiên Claude Code nào cho repo này.'}</div><div class="mono">${esc(r.dir)}</div></div>`;
     return;
@@ -1304,12 +1795,12 @@ async function loadUsage() {
   ];
   const row = (x, name) => {
     const pct = x.total / t.total * 100;
-    return `<tr><td>${name(x)}</td>${[x.calls, x.input, x.cache_write, x.cache_read, x.output].map(v => `<td>${fmtN(v)}</td>`).join('')}<td class="fw-semibold">${fmtN(x.total)}</td>
+    return `<tr><td>${name(x)}</td>${[x.calls, x.input, x.cache_write, x.cache_read, x.output].map(v => `<td>${fmtN(v)}</td>`).join('')}<td class="fw-semibold">${fmtN(x.total)}</td><td>${fmtUSD(x.cost)}</td>
       <td><div class="d-flex align-items-center justify-content-end gap-2"><div class="progress" style="width:70px;height:6px" aria-hidden="true"><div class="progress-bar" style="width:${pct}%"></div></div><span style="min-width:3.2em">${pct.toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%</span></div></td></tr>`;
   };
   $('#uTables').innerHTML = '<div class="card"><div class="card-header"><ul class="nav nav-pills card-header-pills mx-0 gap-1" role="tablist">'
     + groups.map(([k, title]) => `<li role="presentation"><button type="button" role="tab" class="nav-link py-1 ${k === usageTab ? 'active' : ''}" aria-selected="${k === usageTab}" data-bs-toggle="pill" data-bs-target="#u-${k}" data-u="${k}">${title}</button></li>`).join('') + '</ul></div><div class="tab-content">'
-    + groups.map(([k, , head, name]) => `<div class="tab-pane scroll ${k === usageTab ? 'show active' : ''}" role="tabpanel" id="u-${k}"><table class="table table-hover align-middle num"><thead><tr><th>${head}</th><th>Lượt gọi</th><th>Input</th><th>Ghi cache</th><th>Đọc cache</th><th>Output</th><th>Tổng</th><th>% tổng</th></tr></thead><tbody>${r.by[k].map(x => row(x, name)).join('')}</tbody></table></div>`).join('') + '</div></div>';
+    + groups.map(([k, , head, name]) => `<div class="tab-pane scroll ${k === usageTab ? 'show active' : ''}" role="tabpanel" id="u-${k}"><table class="table table-hover align-middle num"><thead><tr><th>${head}</th><th>Lượt gọi</th><th>Input</th><th>Ghi cache</th><th>Đọc cache</th><th>Output</th><th>Tổng</th><th>Chi phí</th><th>% tổng</th></tr></thead><tbody>${r.by[k].map(x => row(x, name)).join('')}</tbody></table></div>`).join('') + '</div></div>';
 }
 $('#uTables').addEventListener('shown.bs.tab', e => { usageTab = e.target.dataset.u; });
 $('#uDays').onchange = loadUsage;

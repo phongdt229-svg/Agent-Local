@@ -226,6 +226,31 @@ function transcriptDir() {
     // Đường dẫn quá dài: Claude Code cắt còn 200 ký tự và thêm mã băm
     return (glob($base . '/projects/' . substr($slug, 0, 200) . '-*', GLOB_ONLYDIR) ?: [$dir])[0];
 }
+// Giá API Anthropic (USD / 1 triệu token): [input, output, đọc cache]. Ghi cache = 1,25× input (TTL 5 phút) hoặc 2× input (TTL 1 giờ).
+// Khớp theo tiền tố tên model, mục cụ thể đứng trước. Fast mode tính gấp đôi.
+const PRICES = [
+    ['claude-fable-5-2', 8, 40, .20], ['claude-mythos-5-2', 8, 40, .20],
+    ['claude-fable-5-1', 10, 50, .25], ['claude-mythos-5-1', 10, 50, .25],
+    ['claude-fable-5', 10, 50, 1], ['claude-mythos-5', 10, 50, 1],
+    ['claude-opus-5-5', 4, 20, .20], ['claude-opus-5', 5, 25, .5],
+    ['claude-opus-4-8', 5, 25, .5], ['claude-opus-4-7', 5, 25, .5], ['claude-opus-4-6', 5, 25, .5], ['claude-opus-4-5', 5, 25, .5],
+    ['claude-opus-4', 15, 75, 1.5], ['claude-3-opus', 15, 75, 1.5],
+    ['claude-sonnet-5-5', 2, 10, .10], ['claude-sonnet-5', 2, 10, .2],
+    ['claude-sonnet-4', 3, 15, .3], ['claude-3-7-sonnet', 3, 15, .3], ['claude-3-5-sonnet', 3, 15, .3],
+    ['claude-haiku-5-5', .10, .50, .01], ['claude-haiku-4-5', 1, 5, .1], ['claude-3-5-haiku', .8, 4, .08],
+];
+function priceOf(string $model): ?array {
+    $m = preg_replace('/^(anthropic\.|us\.anthropic\.|global\.anthropic\.)/', '', strtolower($model));
+    foreach (PRICES as $p) if (str_starts_with($m, $p[0])) return $p;
+    return null;
+}
+// Chi phí của một lượt gọi, tách theo loại token (USD)
+function costOf(array $m): ?array {
+    $p = priceOf($m['model']); if (!$p) return null;
+    $k = ($m['fast'] ? 2 : 1) / 1e6;
+    return ['input' => $m['input'] * $p[1] * $k, 'output' => $m['output'] * $p[2] * $k, 'cache_read' => $m['cache_read'] * $p[3] * $k,
+        'cache_write' => (($m['cache_write'] - $m['cw1h']) * 1.25 + $m['cw1h'] * 2) * $p[1] * $k];
+}
 if ($path === '/api/usage' && $method === 'GET') {
     set_time_limit(120);
     try { $tz = new DateTimeZone((string)($_GET['tz'] ?? 'UTC')); } catch (Exception $e) { $tz = new DateTimeZone('UTC'); }
@@ -255,6 +280,7 @@ if ($path === '/api/usage' && $method === 'GET') {
                 $msgs[$id] = [
                     'input' => (int)($u['input_tokens'] ?? 0), 'cache_write' => (int)($u['cache_creation_input_tokens'] ?? 0),
                     'cache_read' => (int)($u['cache_read_input_tokens'] ?? 0), 'output' => (int)($u['output_tokens'] ?? 0),
+                    'cw1h' => (int)($u['cache_creation']['ephemeral_1h_input_tokens'] ?? 0), 'fast' => ($u['speed'] ?? '') === 'fast',
                     'ts' => $ts, 'model' => $model, 'session' => $j['sessionId'] ?? '',
                     'agent' => ($j['attributionAgent'] ?? '') ?: ($agent ?: 'Phiên chính'),
                 ];
@@ -263,12 +289,17 @@ if ($path === '/api/usage' && $method === 'GET') {
         }
     }
     $fields = ['input', 'cache_write', 'cache_read', 'output'];
-    $zero = ['calls' => 0, 'input' => 0, 'cache_write' => 0, 'cache_read' => 0, 'output' => 0, 'total' => 0, 'last' => 0];
-    $total = $zero; $by = ['agent' => [], 'model' => [], 'day' => [], 'session' => []];
+    $zero = ['calls' => 0, 'input' => 0, 'cache_write' => 0, 'cache_read' => 0, 'output' => 0, 'total' => 0, 'last' => 0, 'cost' => 0.0];
+    $total = $zero + ['cost_by' => array_fill_keys($fields, 0.0)]; $by = ['agent' => [], 'model' => [], 'day' => [], 'session' => []];
+    $unpriced = [];
     foreach ($msgs as $m) {
         $m['day'] = (new DateTime('@' . $m['ts']))->setTimezone($tz)->format('Y-m-d');
+        $c = costOf($m);
+        if ($c === null) $unpriced[$m['model']] = true;
+        else foreach ($fields as $f) $total['cost_by'][$f] += $c[$f];
+        $m['cost'] = $c ? array_sum($c) : 0.0;
         $add = function (&$r) use ($m, $fields) {
-            $r['calls']++; $r['last'] = max($r['last'], $m['ts']);
+            $r['calls']++; $r['last'] = max($r['last'], $m['ts']); $r['cost'] += $m['cost'];
             foreach ($fields as $f) { $r[$f] += $m[$f]; $r['total'] += $m[$f]; }
         };
         $add($total);
@@ -286,7 +317,7 @@ if ($path === '/api/usage' && $method === 'GET') {
     $by['session'] = array_slice($by['session'], 0, 50);
     foreach ($by['session'] as &$s) $s['title'] = $titles[$s['name']] ?? '';
     unset($s);
-    out(['total' => $total, 'by' => $by, 'sessions' => $sessions, 'dir' => $dir, 'found' => is_dir($dir)]);
+    out(['total' => $total, 'by' => $by, 'sessions' => $sessions, 'dir' => $dir, 'found' => is_dir($dir), 'unpriced' => array_keys($unpriced)]);
 }
 
 // ---------- Chạy Claude ----------
