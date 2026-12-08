@@ -420,9 +420,19 @@ if ($path === '/api/run' && $method === 'POST') {
         // Claude Code nhớ agent của phiên cũ; muốn chuyển về phiên chính phải chỉ định rõ
         $handoff = $agent === '' && (!empty($prev['agent']) || !empty($prev['handoff']));
     }
+    // Quyền người dùng cấp thêm cho riêng lượt chạy này (sau khi bị từ chối), ví dụ "Bash(npm test)"
+    $allow = [];
+    if (!$local && is_array($b['allow'] ?? null)) {
+        foreach (array_slice($b['allow'], 0, 20) as $rule) {
+            if (!is_string($rule) || strlen($rule) > 300 || preg_match('/[\x00-\x1F\x7F]/', $rule)) continue;
+            if (!preg_match('/^(Bash|Edit|Write|MultiEdit|NotebookEdit|Read|Glob|Grep|WebFetch|WebSearch|Skill|mcp__[A-Za-z0-9_\-]+)(\(.+\))?$/s', $rule)) continue;
+            if (!in_array($rule, $allow, true)) $allow[] = $rule;
+        }
+    }
     $id = date('Ymd-His') . '-' . bin2hex(random_bytes(2));
     $d = $RUNS . '/' . $id; mkdir($d, 0777, true);
     file_put_contents("$d/prompt.txt", $prompt);
+    if ($allow) writeJson("$d/settings.json", ['permissions' => ['allow' => $allow]]);
     if ($hist) writeJson("$d/history.json", $hist);
     // Model local đóng vai agent: dùng hướng dẫn trong file agent làm vai trò, nhưng không có công cụ nào
     if ($local && $agent !== '') {
@@ -433,7 +443,7 @@ if ($path === '/api/run' && $method === 'POST') {
             . "Trả lời bằng tiếng Việt trừ khi được yêu cầu khác.\n\n===== HƯỚNG DẪN CỦA AGENT =====\n" . $role);
     }
     writeJson("$d/meta.json", ['id' => $id, 'thread' => $thread ?: $id, 'agent' => $agent, 'team' => !empty($b['team']) && !$local,
-        'mode' => $mode, 'model' => $model, 'local' => $local, 'resume' => $resume, 'handoff' => $handoff,
+        'mode' => $mode, 'model' => $model, 'local' => $local, 'resume' => $resume, 'handoff' => $handoff, 'allow' => $allow,
         'prompt' => mb_substr($prompt, 0, 200), 'ask' => mb_substr($ask, 0, 4000), 'started' => date('c')]);
     writeJson("$d/status.json", ['state' => 'starting']);
     $runner = $MON . '/runner.php';

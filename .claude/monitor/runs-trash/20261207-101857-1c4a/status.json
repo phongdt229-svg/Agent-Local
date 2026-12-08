@@ -1,0 +1,8 @@
+{
+    "state": "done",
+    "exit": 0,
+    "ended": "2026-12-07T10:19:10+01:00",
+    "pid": 5044,
+    "cmd": "claude -p --output-format stream-json --verbose --permission-mode default --model haiku",
+    "started": "2026-12-07T10:18:58+01:00"
+}

@@ -1,0 +1,15 @@
+{
+    "id": "20261207-101656-d2f0",
+    "thread": "20261207-101656-d2f0",
+    "agent": "",
+    "team": false,
+    "mode": "default",
+    "model": "haiku",
+    "local": false,
+    "resume": "",
+    "handoff": false,
+    "allow": [],
+    "prompt": "Run exactly this Bash command: git rev-parse --short HEAD and reply with its output in one line. Use no other tool.",
+    "ask": "test quyen (lan 1, chua cap)",
+    "started": "2026-12-07T10:16:56+01:00"
+}

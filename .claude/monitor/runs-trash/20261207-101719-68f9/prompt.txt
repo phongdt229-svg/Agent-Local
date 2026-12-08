@@ -1,0 +1,1 @@
+Run exactly this Bash command: touch C:/Users/PHONG/AppData/Local/Temp/claude/s/204764535667/scratchpad/permtest.txt then reply DONE. Use no other tool. If it is denied, just say DENIED.

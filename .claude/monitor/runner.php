@@ -63,6 +63,8 @@ if (!empty($meta['model'])) $cmd .= ' --model ' . $meta['model'];
 if (!empty($meta['agent'])) $cmd .= ' --agent ' . $meta['agent'];
 elseif (!empty($meta['handoff'])) $cmd .= ' --agent claude';   // chuyển từ agent cũ về phiên chính
 if (!empty($meta['resume'])) $cmd .= ' --resume ' . $meta['resume'];
+// Quyền cấp thêm cho lượt này: server.php đã kiểm tra và ghi vào file, không đưa nội dung lên dòng lệnh
+if (is_file("$d/settings.json")) $cmd .= ' --settings "' . str_replace('\\', '/', "$d/settings.json") . '"';
 
 $desc = [
     0 => ['file', "$d/prompt.txt", 'r'],   // yêu cầu đi qua stdin, không qua dòng lệnh

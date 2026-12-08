@@ -1,0 +1,1 @@
+Run exactly this Bash command: git rev-parse --short HEAD and reply with its output in one line. Use no other tool.

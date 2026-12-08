@@ -11,11 +11,29 @@ App Laravel nằm ở `news-site/`. Điều này đã được xác nhận khi l
 ## Checklist tiến độ
 - [x] B0. Chốt phạm vi: hướng A (project-manager)
 - [x] B1. Rà soát schema `posts`, index, seed trên DB dev (database-developer) — xong, không cần migration mới, migrate:fresh --seed PASS
-- [ ] B2. Rà soát backend Home + Chi tiết, viết feature test (laravel-backend)
-- [ ] B3. Rà soát view home, posts/show, layout, SEO, responsive (frontend-developer)
-- [ ] B6. Chạy test, kiểm thử thủ công (qa-tester)
-- [ ] B7. Rà soát bảo mật (security-reviewer)
-- [ ] B8. Đối chiếu DoD và tổng kết (team lead)
+- [x] B2. Rà soát backend Home + Chi tiết, viết feature test (laravel-backend) — xong, php artisan test 125 pass; thêm HomePageTest.php, PostShowTest.php
+- [~] B3. Rà soát view home, posts/show, layout, SEO, responsive (frontend-developer) — rà code xong, không đổi file nào; CHƯA kiểm tra render (Bash bị từ chối quyền). Cần QA chạy render.
+- [x] B3 (cập nhật). Frontend sửa home.blade.php: nhánh trang vượt phạm vi ("Trang này không còn bài viết."). Đã kiểm chứng bằng test.
+- [x] B6. Chạy test, kiểm thử thủ công (qa-tester) — 139 pass. Đã sửa 1 lỗi Medium (/?page=999 hiện "Chưa có bài viết nào."). Đã sửa test null-category viết sai. Chưa kiểm tra trình duyệt/mobile 360px.
+- [x] B7. Rà soát bảo mật (security-reviewer) — không có Critical/High. Còn 1 Medium và 5 Low (xem Rủi ro).
+- [x] B8. Đối chiếu DoD và tổng kết (team lead) — xem mục Kết quả.
+
+## Kết quả
+- Test: `php artisan test` 139 pass, 595 assertions (SQLite in-memory).
+- File mới: tests/Feature/HomePageTest.php, tests/Feature/PostShowTest.php, tests/Feature/QaRenderB6Test.php.
+- File sửa: resources/views/home.blade.php.
+- Không đổi controller, model, route, migration, .env.
+
+## Rủi ro còn lại (chưa sửa)
+- [Medium] Bộ đếm view_count dễ bị bơm: khóa chống lặp dùng User-Agent do client tự gửi, không có giới hạn theo IP toàn site. Sidebar "Đọc nhiều" bị thao túng được.
+- [Low] Sanitize chỉ lúc gán; ghi qua query builder hoặc SQL thô bỏ qua.
+- [Low] Sitemap không cache, không throttle.
+- [Low] Guard seeder chỉ chặn APP_ENV=production; staging/prod khác vẫn tạo admin mặc định.
+- [Low] Chưa cấu hình trustProxies; .env.example để SESSION_SECURE_COOKIE=false, LOG_LEVEL=debug.
+- [Low] img src cho phép mọi đường dẫn tương đối cùng origin.
+- Chưa kiểm tra trên trình duyệt thật (console, mobile 360px) và header khi chạy thật.
+  - Lượt tiếp: chạy lại test HomePageTest (7 pass) và QaRenderB6Test (14 pass) bằng Bash: OK.
+  - Bị chặn: khởi động `php artisan serve` và curl kiểm tra HTTP cần quyền Bash bổ sung. Edge có sẵn tại `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`, Node v24.15.0.
 
 ## Tiêu chí hoàn thành
 1. `GET /` trả 200, liệt kê bài published mới nhất trước, có phân trang, có link tới chi tiết. Không có bài thì hiện "Chưa có bài viết nào." mà không lỗi.

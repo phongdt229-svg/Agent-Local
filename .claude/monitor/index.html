@@ -13,8 +13,8 @@
   document.documentElement.dataset.bsTheme = t || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light'); })();
 </script>
 <style>
-:root,[data-bs-theme=light]{--bs-primary:#2f6feb;--bs-primary-rgb:47,111,235;--app-bg:#f4f6fa;--panel:#fff;--panel2:#f1f4f9;--line:#e2e7ef;--text:#1b2230;--muted:#5c6880;--accent:#2f6feb;--ok:#1a7f37;--err:#cf222e;--idle:#8250df}
-[data-bs-theme=dark]{--bs-primary:#4c8dff;--bs-primary-rgb:76,141,255;--app-bg:#0e1218;--panel:#161b23;--panel2:#1e2530;--line:#2a3340;--text:#e6e9ef;--muted:#97a3b6;--accent:#4c8dff;--ok:#3fb950;--err:#f85149;--idle:#a371f7}
+:root,[data-bs-theme=light]{--bs-primary:#2f6feb;--bs-primary-rgb:47,111,235;--app-bg:#f4f6fa;--panel:#fff;--panel2:#f1f4f9;--line:#e2e7ef;--text:#1b2230;--muted:#5c6880;--accent:#2f6feb;--ok:#1a7f37;--err:#cf222e;--idle:#8250df;--warn:#9a6700}
+[data-bs-theme=dark]{--bs-primary:#4c8dff;--bs-primary-rgb:76,141,255;--app-bg:#0e1218;--panel:#161b23;--panel2:#1e2530;--line:#2a3340;--text:#e6e9ef;--muted:#97a3b6;--accent:#4c8dff;--ok:#3fb950;--err:#f85149;--idle:#a371f7;--warn:#d29922}
 [hidden]{display:none!important}
 body{background:var(--app-bg);color:var(--text);font-size:.925rem;--bs-border-color:var(--line);--bs-secondary-color:var(--muted);--bs-secondary-rgb:92,104,128;--bs-border-radius:.6rem}
 [data-bs-theme=dark] body{--bs-secondary-rgb:151,163,182}
@@ -50,7 +50,7 @@ main{padding:1rem;max-width:1500px;margin:0 auto}
 main>section{display:none}main>section.on{display:block}
 @media (min-width:992px){.app-side{position:fixed;inset:0 auto 0 0;z-index:1030}.app-main{margin-left:236px}main{padding:1.5rem}.app-top{padding-inline:1.5rem}}
 .dot{flex:none;display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted)}
-.dot.ok{background:var(--ok)}.dot.err{background:var(--err)}.dot.run{background:var(--accent)}.dot.idle{background:var(--idle)}
+.dot.ok{background:var(--ok)}.dot.err{background:var(--err)}.dot.run{background:var(--accent)}.dot.idle{background:var(--idle)}.dot.perm{background:var(--warn)}
 .stat-ico{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:.7rem;background:rgba(var(--bs-primary-rgb),.12);color:var(--accent);font-size:1.15rem}
 .stat-val{font-size:1.45rem;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
 /* Kết quả lượt chạy */
@@ -69,6 +69,11 @@ main>section{display:none}main>section.on{display:block}
 .msg .tool,.msg .res,.msg .bad,.msg .fin{font-family:var(--bs-font-monospace);font-size:.76rem;white-space:pre-wrap}
 .msg .tool{color:var(--accent)}.msg .res{color:var(--muted)}.msg .fin{color:var(--ok);font-weight:600;margin-top:.35rem}.msg .bad{color:var(--err)}
 .msg .acts{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem;white-space:normal}
+.msg .need{color:var(--warn);font-family:var(--bs-font-monospace);font-size:.76rem;white-space:pre-wrap}
+.msg .perm{border:1px solid var(--warn);border-left-width:4px;border-radius:.5rem;padding:.55rem .7rem;margin-top:.5rem;white-space:normal;font-size:.85rem}
+.msg .perm .ttl{font-weight:600;color:var(--warn)}
+.msg .perm label{display:flex;gap:.45rem;align-items:flex-start;margin-top:.3rem;font-family:var(--bs-font-monospace);font-size:.76rem;word-break:break-all}
+.msg .perm label .form-check-input{flex:none;margin-top:.1rem}
 .chat-empty{height:100%;display:grid;place-items:center;text-align:center;color:var(--muted)}
 .chat-empty i{font-size:2rem;display:block;margin-bottom:.5rem}
 #agText{font-family:var(--bs-font-monospace);font-size:.82rem;min-height:60vh}
@@ -105,6 +110,8 @@ main>section{display:none}main>section.on{display:block}
 .of-seat.sel .of-plate{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .of-seat[data-s=run] .of-bubble{border-color:var(--accent)}
 .of-seat[data-s=err] .of-bubble{border-color:var(--err);color:var(--err)}
+.of-seat[data-s=perm] .of-bubble{border-color:var(--warn);color:var(--warn);font-weight:600}
+.of-seat[data-s=perm] .led{fill:#f5b942}
 .of-seat[data-s=off] .of-bubble{color:var(--muted)}
 .of-seat .shut,.of-seat .up,.of-seat .zzz,.of-seat .sweat,.of-seat .sad,.of-seat .steam{display:none}
 .of-seat[data-s=off] .open,.of-seat[data-s=done] .open{display:none}
@@ -297,7 +304,7 @@ main>section{display:none}main>section.on{display:block}
 <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toasts" aria-live="polite"></div>
 <div class="modal fade" id="dlg" tabindex="-1" aria-labelledby="dlgTitle" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><form class="modal-content" id="dlgForm">
   <div class="modal-header"><h2 class="modal-title fs-5" id="dlgTitle"></h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button></div>
-  <div class="modal-body"><label for="dlgInput" id="dlgText"></label><input class="form-control mt-2" id="dlgInput" autocomplete="off"></div>
+  <div class="modal-body"><label for="dlgInput" id="dlgText" class="text-break" style="white-space:pre-line"></label><input class="form-control mt-2" id="dlgInput" autocomplete="off"></div>
   <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary" id="dlgOk"></button></div></form></div></div>
 
 <script src="/assets/bootstrap.bundle.min.js"></script>
@@ -361,7 +368,9 @@ darkMq.addEventListener('change', applyTheme);
 applyTheme();
 
 // ---------- Hoạt động ----------
-let events = [], offset = 0, agentTypeById = {};
+let events = [], offset = 0, agentTypeById = {}, evLoaded = false;
+// Claude Code (chế độ tương tác) đang chờ người dùng bấm cho phép một thao tác
+const isPermEvent = e => e.event === 'Notification' && ((e.extra || {}).notification_type === 'permission_prompt' || /permission/i.test(e.summary || ''));
 const pending = {}; // tool_use_id -> ms
 const fmtTime = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString('vi-VN', { hour12: false }); };
 const fmtDur = ms => ms == null ? '' : ms < 1000 ? ms + 'ms' : (ms / 1000).toFixed(1) + 's';
@@ -392,6 +401,8 @@ async function pollEvents() {
     if (r.reset) { events = []; }
     offset = r.next;
     for (const e of r.lines) {
+      // Thông báo xin quyền mới (bỏ qua lịch sử lúc mới mở trang)
+      if (evLoaded && isPermEvent(e)) permAlert(agentLabel(e) + ': ' + (e.summary || 'cần cấp quyền') + '. Mở Claude Code để cho phép.');
       if (e.event === 'SubagentStart' && e.agent_id && e.agent_type) agentTypeById[e.agent_id] = e.agent_type;
       if (e.event === 'PreToolUse' && e.tool_use_id) pending[e.tool_use_id] = e.ms;
       if ((e.event === 'PostToolUse' || e.event === 'PostToolUseFailure') && pending[e.tool_use_id]) { e.dur = e.ms - pending[e.tool_use_id]; delete pending[e.tool_use_id]; }
@@ -399,6 +410,7 @@ async function pollEvents() {
     }
     if (events.length > 5000) events = events.slice(-4000);
     $('#liveDot').className = 'dot ok'; $('#liveText').textContent = 'Đang theo dõi · ' + events.length + ' sự kiện';
+    evLoaded = true;
     if (r.lines.length || r.reset) renderActivity();
   } catch (err) { $('#liveDot').className = 'dot err'; $('#liveText').textContent = 'Mất kết nối: ' + err.message; }
 }
@@ -414,15 +426,16 @@ function renderActivity() {
     if (e.status === 'error') a.errors++;
     if (e.event === 'SubagentStop' || e.event === 'SessionEnd') a.state = 'done';
     else if (e.event === 'Stop' || e.event === 'TeammateIdle') a.state = 'idle';
+    else if (isPermEvent(e)) { a.state = 'perm'; a.permMsg = e.summary || 'Claude cần bạn cấp quyền'; }
     else if (e.event !== 'Notification') a.state = 'run';
   }
   officeAg = ag;
   const now = Date.now();
   const list = Object.entries(ag).sort((x, y) => y[1].lastMs - x[1].lastMs).slice(0, 24);
-  const STATE = { run: ['run', 'Đang chạy'], idle: ['idle', 'Đang chờ'], done: ['ok', 'Đã xong'] };
+  const STATE = { run: ['run', 'Đang chạy'], idle: ['idle', 'Đang chờ'], done: ['ok', 'Đã xong'], perm: ['perm', 'Chờ cấp quyền'] };
   $('#agentCards').innerHTML = list.length ? list.map(([k, a]) => {
     let st = STATE[a.state]; if (a.state === 'run' && now - a.lastMs > 120000) st = ['', 'Im lặng'];
-    const now_ = a.cur ? `<span class="badge bg-primary-subtle text-primary-emphasis">${esc(a.cur.tool)}</span> ${esc(a.cur.summary || '')}` : esc((a.last && a.last.summary) || '');
+    const now_ = a.state === 'perm' ? `<span class="badge bg-warning-subtle text-warning-emphasis">🔒 Cần duyệt</span> ${esc(a.permMsg)} — mở Claude Code để bấm cho phép` : a.cur ? `<span class="badge bg-primary-subtle text-primary-emphasis">${esc(a.cur.tool)}</span> ${esc(a.cur.summary || '')}` : esc((a.last && a.last.summary) || '');
     return `<div class="col-md-6 col-xxl-4"><div class="card h-100"><div class="card-body"><div class="d-flex align-items-center gap-2 fw-semibold"><span class="dot ${st[0]}"></span>${esc(a.label)}<span class="badge bg-secondary-subtle text-secondary-emphasis ms-auto">${st[1]}</span></div>
       <div class="small text-secondary mt-1">${a.tools} lần dùng tool${a.errors ? ` · <span class="text-danger">${a.errors} lỗi</span>` : ''} · hoạt động ${fmtTime(a.last.ts)} · ${fmtDur(a.lastMs - a.first)}</div>
       <div class="mono mt-2">${now_ || '<span class="text-secondary">—</span>'}</div></div></div></div>`;
@@ -571,7 +584,7 @@ function personSvg(p) {
     <g class="zzz" fill="var(--muted)" font-weight="700"><text x="142" y="44" font-size="13">z</text><text x="152" y="32" font-size="17">z</text><text x="165" y="18" font-size="21">Z</text></g></svg>`;
 }
 let officeAg = {}, officeRuns = [], officeNames = '';
-const OF_STATE = { run: ['run', 'Đang làm'], err: ['err', 'Gặp lỗi'], idle: ['idle', 'Đang chờ'], done: ['ok', 'Xong việc'], off: ['', 'Nghỉ'] };
+const OF_STATE = { perm: ['perm', 'Chờ cấp quyền'], run: ['run', 'Đang làm'], err: ['err', 'Gặp lỗi'], idle: ['idle', 'Đang chờ'], done: ['ok', 'Xong việc'], off: ['', 'Nghỉ'] };
 function buildOffice() {
   const known = Object.keys(STAFF), rank = n => (known.indexOf(n) + 1) || 99;
   const names = agents.map(a => a.name).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
@@ -607,6 +620,9 @@ function workState(match, runAgent, now) {
   const ended = runs.filter(r => r.status.ended).sort((a, b) => Date.parse(b.status.ended) - Date.parse(a.status.ended))[0];
   const endMs = ended ? Date.parse(ended.status.ended) : 0;
   const list = Object.values(officeAg).filter(a => match(a.label)).sort((a, b) => b.lastMs - a.lastMs);
+  // Đang chờ người dùng bấm cho phép trong Claude Code (tối đa 30 phút)
+  const waitPerm = list.find(a => a.state === 'perm' && now - a.lastMs < 1800e3);
+  if (waitPerm) return { s: 'perm', text: '🔒 Chờ cấp quyền: ' + waitPerm.permMsg, n: 1 };
   // Tool chạy lâu (test, build) không phát sự kiện: chờ tối đa 10 phút. Lượt chạy vừa bị dừng thì coi như đã nghỉ.
   const live = list.filter(a => a.state === 'run' && now - a.lastMs < (a.cur ? 600e3 : 120e3) && !(ended && ended.status.state === 'stopped' && endMs >= a.lastMs));
   const n = live.length;
@@ -626,7 +642,7 @@ function workState(match, runAgent, now) {
   return { s: 'off', text: 'Hoạt động lần cuối ' + new Date(lastMs).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }), n: 0 };
 }
 function renderOffice() {
-  const now = Date.now(), count = { run: 0, err: 0, idle: 0, done: 0, off: 0 }, sel = $('#fAgent').value;
+  const now = Date.now(), count = { perm: 0, run: 0, err: 0, idle: 0, done: 0, off: 0 }, sel = $('#fAgent').value;
   const put = (el, t) => { if (el.textContent !== t) el.textContent = t; };
   // Chỉ đổi thuộc tính, không vẽ lại, để cử động không bị giật
   document.querySelectorAll('.of-seat').forEach(el => {
@@ -770,21 +786,62 @@ function toolLabel(c) {
   if ((c.name === 'Agent' || c.name === 'Task') && i.subagent_type) return 'Giao việc cho ' + i.subagent_type + (i.description ? ': ' + i.description : '');
   return c.name + ' ' + brief(i);
 }
-function denied(l) {
-  const d = l.permission_denials || []; if (!d.length) return '';
-  return `<div class="bad">⚠ ${d.length} thao tác bị từ chối vì chưa được cấp quyền:\n${d.slice(0, 5).map(x => '  ' + esc(x.tool_name) + ' ' + esc(brief(x.tool_input))).join('\n')}</div>`;
+// ---------- Thiếu quyền ----------
+// Chạy bằng `claude -p` thì không có hộp thoại hỏi quyền: thao tác cần duyệt bị từ chối ngay.
+// Báo ngay khi bị từ chối, và khi lượt chạy xong thì cho cấp quyền rồi làm tiếp trong cùng phiên.
+const EDIT_TOOLS = ['Edit', 'Write', 'MultiEdit', 'NotebookEdit'];
+const toolById = {};   // tool_use_id -> tool_use, để biết thao tác nào bị từ chối
+const isPermError = c => /requested permissions?|haven't granted|has not been granted|(needs|requires) approval|permission to use|permission was denied by/i
+  .test(typeof c.content === 'string' ? c.content : JSON.stringify(c.content || ''));
+// Quy tắc cấp quyền cho một thao tác bị từ chối (dạng như trong settings.json). null = chỉ cần chuyển sang "Cho phép sửa file".
+function ruleFor(x) {
+  const n = x.tool_name || '', i = x.tool_input || {};
+  if (EDIT_TOOLS.includes(n)) return null;
+  if (n === 'Bash') {
+    const cmd = String(i.command || '').trim();
+    if (cmd && !/[\r\n]/.test(cmd) && cmd.length <= 280) return `Bash(${cmd})`;
+    const first = cmd.split(/\s+/)[0];
+    return first ? `Bash(${first} *)` : 'Bash';
+  }
+  if (n === 'WebFetch') { try { return `WebFetch(domain:${new URL(i.url).hostname})`; } catch (e) { return 'WebFetch'; } }
+  return n;
 }
-function renderLines(lines, body) {
+function denied(l, body) {
+  const d = l.permission_denials || []; if (!d.length) return '';
+  body._denials = d;
+  const seen = new Set(), items = [];
+  for (const x of d) {
+    const r = ruleFor(x), key = r || 'edit';
+    if (seen.has(key)) continue; seen.add(key);
+    items.push(r ? `<label><input type="checkbox" class="form-check-input" checked data-rule="${esc(r)}"><span>${esc(r)}</span></label>`
+      : `<label><input type="checkbox" class="form-check-input" checked data-edit="1"><span>Sửa file (${esc(x.tool_name)} ${esc(brief(x.tool_input))}) → chuyển sang "Cho phép sửa file"</span></label>`);
+  }
+  return `<div class="perm"><div class="ttl">🔒 Cần cấp quyền: ${d.length} thao tác bị từ chối</div>`
+    + `<div class="small text-secondary">Claude chạy ở chế độ không hỏi được nên các thao tác này đã bị bỏ qua. Chọn quyền muốn cấp:</div>${items.join('')}</div>`;
+}
+let permToasted = new Set();
+function permAlert(text) {
+  if (permToasted.has(text)) return; permToasted.add(text);
+  toast('🔒 Cần cấp quyền: ' + text);
+  if ('Notification' in window && Notification.permission === 'granted' && document.hidden) new Notification('Agent cần cấp quyền', { body: text });
+}
+function renderLines(lines, body, live) {
   let html = '';
   const flush = () => { if (html) { body.insertAdjacentHTML('beforeend', html); html = ''; } };
   for (const l of lines) {
     const sub = l.parent_tool_use_id ? '  ↳ ' : '';   // thao tác của agent con
     if (l.type === 'assistant' && l.message) for (const c of l.message.content || []) {
       if (c.type === 'text' && c.text.trim() && !sub) html += `<div>${esc(c.text.trim())}</div>`;
-      else if (c.type === 'tool_use') html += `<div class="tool">${sub}⚙ ${esc(toolLabel(c))}</div>`;
+      else if (c.type === 'tool_use') { toolById[c.id] = c; html += `<div class="tool">${sub}⚙ ${esc(toolLabel(c))}</div>`; }
     }
     else if (l.type === 'user' && l.message) for (const c of (Array.isArray(l.message.content) ? l.message.content : [])) {
-      if (c.type === 'tool_result' && c.is_error) html += `<div class="bad">${sub}✗ thao tác lỗi</div>`;
+      if (c.type !== 'tool_result' || !c.is_error) continue;
+      const t = toolById[c.tool_use_id];
+      if (isPermError(c)) {
+        const what = t ? toolLabel(t) : 'một thao tác';
+        html += `<div class="need">${sub}🔒 Bị từ chối vì chưa có quyền: ${esc(what)}</div>`;
+        if (live) permAlert(what);
+      } else html += `<div class="bad">${sub}✗ thao tác lỗi${t ? ': ' + esc(t.name) : ''}</div>`;
     }
     else if (l.type === 'local_delta') {
       flush();
@@ -792,7 +849,7 @@ function renderLines(lines, body) {
       if (!t || !t.classList.contains('loc')) { t = document.createElement('div'); t.className = 'loc'; body.append(t); }
       t.append(l.text);
     }
-    else if (l.type === 'result') html += denied(l) + `<div class="${l.is_error ? 'bad' : 'fin'}">■ ${l.is_error ? 'Kết thúc có lỗi' : 'Hoàn thành'} · ${fmtDur(l.duration_ms)}${l.total_cost_usd != null ? ' · $' + Number(l.total_cost_usd).toFixed(4) : ''}${l.num_turns ? ' · ' + l.num_turns + ' lượt' : ''}${runTokens(l) ? ' · ' + fmtN(runTokens(l)) + ' token' : ''}${l.local ? ' · chạy trên máy' : ''}</div>`;
+    else if (l.type === 'result') html += denied(l, body) + `<div class="${l.is_error ? 'bad' : 'fin'}">■ ${l.is_error ? 'Kết thúc có lỗi' : 'Hoàn thành'} · ${fmtDur(l.duration_ms)}${l.total_cost_usd != null ? ' · $' + Number(l.total_cost_usd).toFixed(4) : ''}${l.num_turns ? ' · ' + l.num_turns + ' lượt' : ''}${runTokens(l) ? ' · ' + fmtN(runTokens(l)) + ' token' : ''}${l.local ? ' · chạy trên máy' : ''}</div>`;
     else if (l.type === 'raw') html += `<div>${esc(l.text)}</div>`;
   }
   flush();
@@ -804,7 +861,28 @@ function finishBox(box, r, last) {
   if (s === 'error' && r.stderr) body.insertAdjacentHTML('beforeend', `<div class="bad">${esc(r.stderr)}</div>`);
   if (s === 'stopped') body.insertAdjacentHTML('beforeend', '<div class="res">■ Đã dừng</div>');
   if (!body.textContent.trim()) body.innerHTML = '<span class="text-secondary">Không có nội dung trả lời.</span>';
-  if (last && s === 'done' && r.meta.mode === 'plan' && !r.meta.local) addApprove(box, r.meta);
+  if (last && body._denials && !r.meta.local && r.can_resume !== false) addGrant(box, r.meta);
+  else if (last && s === 'done' && r.meta.mode === 'plan' && !r.meta.local) addApprove(box, r.meta);
+}
+const PERM_GO = 'Tôi đã cấp quyền cho các thao tác bị từ chối ở lượt trước. Hãy thực hiện lại đúng những thao tác đó rồi tiếp tục công việc đang dở. '
+  + 'Nếu vẫn bị từ chối, dừng lại và nói rõ cần quyền gì.';
+function addGrant(box, meta) {
+  const body = box.querySelector('.body'), card = body.querySelector('.perm:last-of-type') || body;
+  const d = document.createElement('div'); d.className = 'acts';
+  d.innerHTML = '<button type="button" class="btn btn-sm btn-warning"><i class="bi bi-shield-check me-1"></i>Cấp quyền & làm tiếp</button>'
+    + '<span class="small text-secondary align-self-center">Chỉ áp dụng cho lượt chạy tiếp theo, không lưu vào cài đặt.</span>';
+  d.querySelector('button').onclick = async () => {
+    const boxes = [...card.querySelectorAll('input[type=checkbox]:checked')];
+    if (!boxes.length) return toast('Chưa chọn quyền nào.');
+    const allow = boxes.map(x => x.dataset.rule).filter(Boolean), edit = boxes.some(x => x.dataset.edit);
+    const mode = edit ? 'acceptEdits' : (meta.mode === 'plan' && allow.length ? 'default' : meta.mode || 'default');
+    const ok = await ask({ title: 'Cấp quyền cho agent?', ok: 'Cấp quyền & làm tiếp',
+      text: (allow.length ? 'Cho phép:\n' + allow.join('\n') : '') + (edit ? (allow.length ? '\n' : '') + 'Chuyển sang "Cho phép sửa file".' : '') });
+    if (!ok) return;
+    await startRun({ prompt: meta.team ? teamNext(PERM_GO) : PERM_GO, ask: '🔒 Cấp quyền: ' + [...allow, ...(edit ? ['sửa file'] : [])].join(', '),
+      team: !!meta.team, agent: meta.team ? '' : meta.agent || '', mode: meta.team ? 'acceptEdits' : mode, model: meta.model || '', resume: meta.id, allow });
+  };
+  box.append(d);
 }
 // Kế hoạch của project-manager: phiên chính làm điều phối, giao từng phần cho đúng agent
 const TEAM_GO = 'Tôi duyệt kế hoạch của project-manager ở trên. Với các câu hỏi còn mở, dùng phương án được đề xuất.\n'
@@ -872,7 +950,7 @@ async function pollRun() {
   if (!r || id !== curRun) return;
   runOff = r.next;
   const stick = atBottom();
-  renderLines(r.lines, box.querySelector('.body'));
+  renderLines(r.lines, box.querySelector('.body'), true);
   const s = r.status.state || '';
   const w = box.querySelector('.wait-t'); if (w) w.textContent = s === 'starting' ? 'Đang khởi động…' : 'Đang làm…';
   // Đã dừng: đọc hết phần đầu ra còn lại rồi mới kết thúc
@@ -890,17 +968,26 @@ async function send() {
   const b = { prompt: team ? (cont && lastMeta.team ? teamNext(text) : teamPrompt(text)) : text, ask: text, team,
     agent: team ? '' : $('#rAgent').value, mode: team ? 'acceptEdits' : $('#rMode').value, model: $('#rModel').value,
     resume: cont ? lastMeta.id : undefined };
+  if (await startRun(b)) { $('#rPrompt').value = ''; autosize(); }
+}
+// Gửi một lượt chạy (từ ô nhập hoặc nút "Cấp quyền & làm tiếp"). Trả về true nếu đã bắt đầu.
+async function startRun(b) {
+  if (curRun) { toast('Đang trả lời. Chờ xong hoặc bấm Dừng.'); return false; }
+  const local = b.model.startsWith('ollama:'), text = b.ask;
+  // Để báo "cần cấp quyền" cả khi đang xem tab khác (trình duyệt chỉ cho hỏi sau một cú bấm)
+  if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
   $('#rGo').disabled = true;
   try {
     const r = await post('/api/run', b);
-    $('#rPrompt').value = ''; autosize();
     document.querySelectorAll('#chat .acts').forEach(x => x.remove());
-    const meta = { id: r.id, ask: text, team, agent: b.agent, mode: local ? 'local' : b.mode, model: local ? b.model.slice(7) : b.model, local, started: new Date().toISOString() };
+    permToasted = new Set();
+    const meta = { id: r.id, ask: text, team: b.team, agent: b.agent, mode: local ? 'local' : b.mode, model: local ? b.model.slice(7) : b.model, local, started: new Date().toISOString() };
     if (!curThread) { curThread = r.thread; store('thread', curThread); $('#cTitle').textContent = text; $('#cDel').hidden = false; }
     lastMeta = meta; lockKind(meta);
     startPoll(r.id, bubbles(meta), 0); toBottom(); loadThreads();
-  } catch (e) { toast(e.message); }
-  $('#rGo').disabled = false;
+    return true;
+  } catch (e) { toast(e.message); return false; }
+  finally { $('#rGo').disabled = false; }
 }
 function autosize() { const t = $('#rPrompt'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight + 2, innerHeight * 0.4) + 'px'; }
 $('#rPrompt').addEventListener('input', autosize);

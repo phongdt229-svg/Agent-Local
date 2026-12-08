@@ -1,0 +1,1 @@
+Tôi đã cấp quyền cho các thao tác bị từ chối ở lượt trước. Hãy thực hiện lại đúng những thao tác đó rồi trả lời DONE. Nếu vẫn bị từ chối, nói DENIED.

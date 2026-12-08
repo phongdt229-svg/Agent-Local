@@ -1,0 +1,15 @@
+{
+    "id": "20261207-101817-ad84",
+    "thread": "20261207-101817-ad84",
+    "agent": "",
+    "team": false,
+    "mode": "default",
+    "model": "haiku",
+    "local": false,
+    "resume": "",
+    "handoff": false,
+    "allow": [],
+    "prompt": "Run exactly this Bash command: touch .claude/monitor/runs/permtest.txt then reply DONE. Use no other tool. If denied, say DENIED.",
+    "ask": "t4",
+    "started": "2026-12-07T10:18:17+01:00"
+}

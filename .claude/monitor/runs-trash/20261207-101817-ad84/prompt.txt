@@ -1,0 +1,1 @@
+Run exactly this Bash command: touch .claude/monitor/runs/permtest.txt then reply DONE. Use no other tool. If denied, say DENIED.

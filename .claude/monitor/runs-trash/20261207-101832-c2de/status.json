@@ -1,0 +1,8 @@
+{
+    "state": "done",
+    "exit": 0,
+    "ended": "2026-12-07T10:18:44+01:00",
+    "pid": 11280,
+    "cmd": "claude -p --output-format stream-json --verbose --permission-mode default --model haiku --resume 3b91225b-c25e-43e0-98e7-6b3faf603856 --settings \"C:\/claude\/monitor\/Agent-Local\/.claude\/monitor\/runs\/20261207-101832-c2de\/settings.json\"",
+    "started": "2026-12-07T10:18:32+01:00"
+}

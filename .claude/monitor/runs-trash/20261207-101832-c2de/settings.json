@@ -1,0 +1,7 @@
+{
+    "permissions": {
+        "allow": [
+            "Bash(touch .claude/monitor/runs/permtest.txt)"
+        ]
+    }
+}
